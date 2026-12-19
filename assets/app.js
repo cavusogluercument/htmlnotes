@@ -76,14 +76,14 @@ function highlightTokens(source,language){
  const pattern=language==="html"
  ?/(<!--[\s\S]*?-->|<!doctype\b[^>]*>|<\/?[a-zA-Z][\w:-]*|\/?>)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\bhttps?:\/\/[^\s"'<>]+)/gi
  :language==="css"
- ?/(\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|([.#]?[a-zA-Z_][\w-]*(?=\s*\{))|(--[\w-]+)|(\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|s|ms)?\b)|(!important\b)/gi
+ ?/(\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|([.#]?[a-zA-Z_][\w-]*(?=\s*\{))|([a-zA-Z-]+(?=\s*:))|(--[\w-]+)|(\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|s|ms)?\b)|(!important\b)/gi
  :/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|class|extends|this|try|catch|finally|throw|async|await|import|export|from|default|of|in|typeof|instanceof|void|null|undefined|true|false)\b)|(\b\d+(?:\.\d+)?\b)|(\b[A-Z][A-Za-z0-9_]*(?=\s*\())/g;
  let output="",last=0,match;
  while((match=pattern.exec(source))!==null){
   output+=escapeSyntax(source.slice(last,match.index));
   const token=match[0],groups=match.slice(1);let cls="syntax-token";
   if(language==="html"){if(groups[0])cls="syntax-tag";else if(groups[1])cls="syntax-string";else cls="syntax-url"}
-  else if(language==="css"){if(groups[0])cls="syntax-comment";else if(groups[1])cls="syntax-string";else if(groups[2])cls="syntax-selector";else if(groups[3])cls="syntax-property";else if(groups[4])cls="syntax-number";else cls="syntax-important"}
+  else if(language==="css"){if(groups[0])cls="syntax-comment";else if(groups[1])cls="syntax-string";else if(groups[2])cls="syntax-selector";else if(groups[3])cls="syntax-property";else if(groups[4])cls="syntax-property";else if(groups[5])cls="syntax-number";else cls="syntax-important"}
   else{if(groups[0])cls="syntax-comment";else if(groups[1])cls="syntax-string";else if(groups[2])cls="syntax-keyword";else if(groups[3])cls="syntax-number";else cls="syntax-function"}
   output+='<span class="'+cls+'">'+escapeSyntax(token)+'</span>';last=pattern.lastIndex;
  }
