@@ -12,15 +12,17 @@ HTML öğrenmek isteyenler için Türkçe, interaktif ve uygulama odaklı öğre
 - **Kod laboratuvarı / Code Studio:** Ayrı HTML, CSS ve JavaScript editörleri; canlı önizleme, tarayıcıda taslak saklama ve tek dosyalı HTML dışa aktarma.
 - **Project Workspace:** Birden fazla projeyi oluşturma, seçme, çoğaltma ve silme; proje dosyalarını tarayıcıda saklama ve HTML/CSS/JS/README içeren ZIP paketi indirme.
 - **Project Dashboard:** Projeleri kartlarla listeleme, arama, açma, çoğaltma ve ZIP indirme; proje ve kod karakteri özetleri.
-- **Code Quality Analyzer:** HTML/SEO/semantik/erişilebilirlik kontrolleri, CSS parantez denetimi ve JavaScript sözdizimi kontrolü; önem seviyeli bulgular ve açıklamalı kalite puanı.
+- **Code Quality Analyzer:** HTML/SEO/semantik/erişilebilirlik kontrolleri, CSS parantez denetimi ve JavaScript sözdizimi kontrolü; önem seviyeli bulgular, satır bilgisi ve açıklamalı kalite puanı. Analiz bulgusundan ilgili editör satırına doğrudan geçiş.
 - **Testing Center:** HTML ayrıştırma, title/h1, benzersiz ID, görsel alt metni, form etiketleri, viewport, SEO description, CSS parantezleri, responsive media query ve JavaScript sözdizimi için 12 otomatik kontrol.
 - **Browser Preview Tests:** İzole iframe önizlemesinde DOM hazır olma, title/h1, görsel alt metni, bağlantı hedefleri, buton/form erişilebilir adları, yatay taşma ve responsive media query için 9 kontrol; masaüstü/tablet/mobil genişlik önizlemesi.
 - **Snippet Library:** HTML/CSS/JavaScript için 12 hazır kod parçacığı; aktif editör kontrolü ve imleç konumuna ekleme.
 - **Code Formatter:** HTML ve CSS için temel otomatik biçimlendirme; `Ctrl + Shift + F` kısayolu. JavaScript otomatik biçimlendirmesi henüz desteklenmez.
 - **Syntax Highlighting:** Harici kütüphane gerektirmeyen HTML/CSS/JavaScript sözdizimi renklendirme katmanı; yazarken güncellenir, imleç/selection ve kaydırma editörle senkron kalır.
+- **Editor Line Numbers:** HTML, CSS ve JavaScript editörlerinde satır numaraları; metin ve kaydırma ile senkron güncellenir.
 - **Autocomplete:** HTML etiketleri, CSS özellikleri ve JavaScript anahtar kelime/DOM yöntemleri için bağlama göre kod önerileri; ok tuşlarıyla gezinme, Enter/Tab ile tamamlama ve Escape ile kapatma.
 - **Project File Explorer:** Her projede temel `index.html`, `styles.css`, `script.js` dosyaları; ek HTML/CSS/JS dosyaları ve klasörler, açık dosya sekmeleri, dosya silme/yeniden adlandırma, klasör silme/yeniden adlandırma ve ZIP dışa aktarma. Çalışma alanı tarayıcı `localStorage` alanında saklanır.
 - **Find & Replace:** Açık projenin tüm HTML, CSS ve JavaScript dosyalarında metin arama ve değiştirme.
+- **File Explorer Search:** Dosya ağacında dosya ve klasör yollarına göre anlık filtreleme.
 - **Multi-file Preview:** Ek CSS ve JavaScript dosyaları canlı önizlemeye otomatik eklenir. HTML bileşenleri `<!-- include:components/header.html -->` yorumuyla ana sayfaya dahil edilebilir.
 - **Bilgi kontrolü:** Çoktan seçmeli sorular ve anında geri bildirim.
 - **Oyunlaştırma:** XP, seviye ilerlemesi, ders tamamlama ödülleri ve başarı rozetleri.
@@ -90,11 +92,12 @@ Henüz lisans belirtilmemiştir. Açık kaynak dağıtımı planlanıyorsa uygun
 
 ### ZIP project import
 
-Use the **ZIP ↑** action in the project explorer to import a ZIP archive. The importer reads HTML, CSS and JavaScript files (including nested paths), supports stored and DEFLATE ZIP entries, validates paths, limits archive size and creates a separate workspace project. Other file types are skipped; imported assets such as images are not yet wired into the preview.
+Use the **ZIP ↑** action in the project explorer to import a ZIP archive. The importer reads HTML, CSS and JavaScript files (including nested paths), supports stored and DEFLATE ZIP entries, validates paths and CRC32 checksums, rejects encrypted and ZIP64 archives, limits archive size to 25 MB, the entry count to 2,000 and extracted text content to 20 MB, then creates a separate workspace project. Other file types are skipped; imported assets such as images are not yet wired into the preview.
 
 
 ### Editor productivity
 
-- Line-number gutters are synchronized with the HTML, CSS and JavaScript editors while scrolling.
+- Line-number gutters are synchronized with the HTML, CSS and JavaScript editors while typing and scrolling.
 - File explorer search filters project files and folders by path.
+- Code analysis findings with line numbers provide a **Satıra git** action to focus the relevant editor location.
 - Existing HTML/CSS/JavaScript analysis and formatting actions remain available from the studio toolbar.
