@@ -534,10 +534,24 @@ document.addEventListener("input",e=>{const map={"builder-accent":"accent","buil
 syncBuilderThemeControls();
 
 
+
+function locateJavaScriptSyntaxError(source,error){
+ const message=String(error?.message||"");let index=-1;
+ const unexpected=message.match(/Unexpected token ['"]([^'"]+)['"]/i);
+ const duplicate=message.match(/Identifier ['"]([A-Za-z_$][\w$]*)['"] has already been declared/i);
+ if(unexpected){const token=unexpected[1];index=token==="end of input"?source.length:source.indexOf(token)}
+ else if(duplicate){const name=duplicate[1],pattern=new RegExp("\\b(?:let|const|class)\\s+"+name+"\\b","g"),hits=[...source.matchAll(pattern)];if(hits.length>1)index=hits[1].index+hits[1][0].lastIndexOf(name)}
+ else if(/Unexpected end of input|unterminated/i.test(message))index=source.length;
+ else if(/Invalid or unexpected token/i.test(message))index=Math.max(0,source.length-1);
+ if(index<0)return null;
+ const before=source.slice(0,index),line=before.split("\n").length,column=index-before.lastIndexOf("\n");
+ return {index,line,column};
+}
+
 /* Code Quality Analyzer */
 function analyzeProject(){
  const files=getStudioValues(),issues=[],html=files.html||"",css=files.css||"",code=files.js||"";
- const add=(severity,category,title,detail,line)=>issues.push({severity,category,title,detail,line:line||null});
+ const add=(severity,category,title,detail,line,column)=>issues.push({severity,category,title,detail,line:line||null,column:column||null});
  const lineAt=(src,index)=>src.slice(0,index).split("\n").length;
  if(!/<html\b[^>]*\blang\s*=/i.test(html))add("warning","HTML","Sayfa dili tanımlanmamış","<html> etiketine lang=\"tr\" ekle.",1);
  if(!/<title\b[^>]*>[\s\S]*?<\/title>/i.test(html))add("error","SEO","Sayfa başlığı eksik","<head> içine açıklayıcı bir <title> ekle.");
@@ -556,16 +570,16 @@ function analyzeProject(){
  const ids=[...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map(m=>m[1]);[...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))].forEach(id=>add("error","HTML","Tekrarlanan id: "+id,"Her id belge içinde benzersiz olmalıdır."));
  let depth=0;for(let i=0;i<css.length;i++){if(css[i]==="{")depth++;if(css[i]==="}")depth--;if(depth<0){add("error","CSS","Fazladan kapanış parantezi","Bu noktada eşleşen bir { bulunamadı.",lineAt(css,i));depth=0}}if(depth>0)add("error","CSS","CSS bloğu kapatılmamış","Eksik } parantezini tamamla.",lineAt(css,css.length));
  if(/!important\s*!important/i.test(css))add("warning","CSS","Tekrarlanan !important","Seçicileri düzenleyerek öncelik çatışmasını çöz.");
- if(code.trim()){try{new Function(code)}catch(error){add("error","JavaScript","JavaScript sözdizimi hatası",error.message)}}else add("info","JavaScript","Henüz JavaScript kodu yok","script.js dosyasına etkileşim kodu ekleyebilirsin.");
+ if(code.trim()){try{new Function(code)}catch(error){const location=locateJavaScriptSyntaxError(code,error);add("error","JavaScript","JavaScript sözdizimi hatası",error.message,location?.line,location?.column)}}else add("info","JavaScript","Henüz JavaScript kodu yok","script.js dosyasına etkileşim kodu ekleyebilirsin.");
  if(!issues.length)add("success","Genel","Belirgin sorun bulunamadı","Temel statik kontroller başarıyla tamamlandı.");
  const weights={error:15,warning:7,info:2,success:0},score=Math.max(0,100-issues.reduce((n,x)=>n+(weights[x.severity]||0),0));
  const panel=$("#code-analysis-panel"),results=$("#analysis-results");panel.classList.remove("hidden");$("#analysis-score").textContent=score+"/100";$("#analysis-summary").textContent=issues.length+" bulgu · "+issues.filter(x=>x.severity==="error").length+" hata · "+issues.filter(x=>x.severity==="warning").length+" uyarı · "+issues.filter(x=>x.severity==="info").length+" öneri";
  const labels={error:"Hata",warning:"Uyarı",info:"Öneri",success:"Başarılı"};
- results.innerHTML=issues.map(x=>{const language=x.category==="CSS"?"css":x.category==="JavaScript"?"js":"html";return '<article class="analysis-issue severity-'+x.severity+'"><div class="analysis-issue-top"><span class="analysis-severity">'+labels[x.severity]+'</span><span class="analysis-category">'+x.category+(x.line?" · Satır "+x.line:"")+'</span></div><strong>'+escapeBuilder(x.title)+'</strong><p>'+escapeBuilder(x.detail)+'</p>'+(x.line?'<button class="analysis-jump" data-analysis-language="'+language+'" data-analysis-line="'+x.line+'">Satıra git ↗</button>':"")+'</article>'}).join("");
+ results.innerHTML=issues.map(x=>{const language=x.category==="CSS"?"css":x.category==="JavaScript"?"js":"html";return '<article class="analysis-issue severity-'+x.severity+'"><div class="analysis-issue-top"><span class="analysis-severity">'+labels[x.severity]+'</span><span class="analysis-category">'+x.category+(x.line?" · Satır "+x.line+(x.column?" · Sütun "+x.column:""):"")+'</span></div><strong>'+escapeBuilder(x.title)+'</strong><p>'+escapeBuilder(x.detail)+'</p>'+(x.line?'<button class="analysis-jump" data-analysis-language="'+language+'" data-analysis-line="'+x.line+'" data-analysis-column="'+(x.column||1)+'">Satıra git ↗</button>':"")+'</article>'}).join("");
  panel.scrollIntoView({behavior:"smooth",block:"nearest"});showToast("Kod analizi tamamlandı: "+score+"/100");return {score,issues};
 }
 document.addEventListener("click",e=>{if(e.target.id==="studio-analyze")analyzeProject()});
-document.addEventListener("click",e=>{const jump=e.target.closest("[data-analysis-language]");if(!jump)return;const lang=jump.dataset.analysisLanguage,line=Math.max(1,Number(jump.dataset.analysisLine)||1),editor=editorForLanguage(lang);setActiveEditor(lang);editor.focus();const lines=editor.value.split("\n");const position=lines.slice(0,line-1).reduce((n,x)=>n+x.length+1,0);editor.setSelectionRange(position,position);editor.scrollTop=Math.max(0,(line-2)*parseFloat(getComputedStyle(editor).lineHeight||"20"));syncHighlightScroll(editor);$("#active-filename").textContent=activeFilePath;$("#active-language").textContent=lang.toUpperCase()});
+document.addEventListener("click",e=>{const jump=e.target.closest("[data-analysis-language]");if(!jump)return;const lang=jump.dataset.analysisLanguage,line=Math.max(1,Number(jump.dataset.analysisLine)||1),column=Math.max(1,Number(jump.dataset.analysisColumn)||1),editor=editorForLanguage(lang);setActiveEditor(lang);editor.focus();const lines=editor.value.split("\n");const position=lines.slice(0,line-1).reduce((n,x)=>n+x.length+1,0)+Math.min(column-1,(lines[line-1]||"").length);editor.setSelectionRange(position,position);editor.scrollTop=Math.max(0,(line-2)*parseFloat(getComputedStyle(editor).lineHeight||"20"));syncHighlightScroll(editor);$("#active-filename").textContent=activeFilePath;$("#active-language").textContent=lang.toUpperCase()});
 
 
 
