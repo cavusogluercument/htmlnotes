@@ -129,3 +129,8 @@ The CSS editor highlights common color literals (hex, rgb/rgba, hsl/hsla and com
 - The **Biçimlendir** action now formats JavaScript indentation and common statement spacing without changing string/comment contents.
 - For safety, the formatter declines regular-expression literals and template literals with interpolation rather than risk rewriting ambiguous syntax.
 - While the caret is inside an HTML tag, the editor status reports its matching opening/closing tag when found; void and self-closing tags are identified separately.
+
+
+### JavaScript diagnostic locations
+
+The code analyzer now attempts to identify the line and column for common JavaScript syntax errors. Its **Satıra git** action places the caret at the estimated source position. Some JavaScript engine error messages do not expose exact parser offsets, so locations are best-effort rather than guaranteed for every syntax error.
