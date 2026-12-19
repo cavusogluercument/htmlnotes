@@ -91,6 +91,39 @@ document.addEventListener("input",e=>{if(["code-editor","css-editor","js-editor"
 document.addEventListener("click",e=>{const option=e.target.closest("[data-completion-index]");if(option){const menu=option.closest("[data-completion-menu]");acceptCompletion(menu.dataset.completionMenu,Number(option.dataset.completionIndex));return}["html","css","js"].forEach(lang=>{if(!e.target.closest('[data-completion-menu="'+lang+'"]')&&!e.target.closest("#"+(lang==="html"?"code-editor":lang+"-editor")))closeCompletions(lang)})});
 document.addEventListener("keydown",e=>{const lang={"code-editor":"html","css-editor":"css","js-editor":"js"}[e.target.id];if(!lang)return;const menu=document.querySelector('[data-completion-menu="'+lang+'"]');if(!menu||menu.classList.contains("hidden"))return;if(e.key==="ArrowDown"){e.preventDefault();moveCompletion(lang,1)}else if(e.key==="ArrowUp"){e.preventDefault();moveCompletion(lang,-1)}else if(e.key==="Tab"||e.key==="Enter"){if(acceptCompletion(lang,Number(menu.dataset.activeIndex||0)))e.preventDefault()}else if(e.key==="Escape")closeCompletions(lang)});
 
+
+function updateEditorCursorStatus(editor){
+ const status=$("#editor-cursor-status");if(!status||!editor)return;
+ const before=editor.value.slice(0,editor.selectionStart),lines=before.split("\n");
+ status.textContent="Satır "+lines.length+", Sütun "+(lines[lines.length-1].length+1);
+}
+function isVoidHtmlTag(tag){return new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]).has(tag.toLowerCase())}
+function handleEditorKeydown(e){
+ const editor=e.target,language=({"code-editor":"html","css-editor":"css","js-editor":"js"})[editor.id],start=editor.selectionStart,end=editor.selectionEnd,value=editor.value;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveStudio();return}
+ if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();if(start!==end){const selected=value.slice(start,end),replacement=selected.split("\n").map(line=>"  "+line).join("\n");editor.setRangeText(replacement,start,end,"select")}else editor.setRangeText("  ",start,end,"end");editor.dispatchEvent(new Event("input",{bubbles:true}));updateEditorCursorStatus(editor);return}
+ const pairs={"(":")","[":"]","{":"}","\"":"\"","'":"'"};
+ if(pairs[e.key]&&start===end&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  const next=value[start]||"";
+  if(e.key==="\""||e.key==="'"){if(value[start-1]==="\\")return;if(next===e.key){e.preventDefault();editor.setSelectionRange(start+1,start+1);return}}
+  if(!next||/[\s)\]}>,;:]/.test(next)){e.preventDefault();editor.setRangeText(e.key+pairs[e.key],start,end,"select");editor.setSelectionRange(start+1,start+1);editor.dispatchEvent(new Event("input",{bubbles:true}));updateEditorCursorStatus(editor);return}
+ }
+ if(language==="html"&&e.key===">"&&start===end){
+  const before=value.slice(0,start),match=before.match(/<([a-zA-Z][\w:-]*)\b[^<>]*$/);
+  if(match&&!/\/\s*$/.test(match[0])&&!isVoidHtmlTag(match[1])){
+   e.preventDefault();const closing="</"+match[1]+">";editor.setRangeText(">"+closing,start,end,"end");editor.setSelectionRange(start+1,start+1);editor.dispatchEvent(new Event("input",{bubbles:true}));updateEditorCursorStatus(editor);return
+  }
+ }
+ if(e.key==="Enter"&&start===end){
+  const lineStart=value.lastIndexOf("\n",start-1)+1,line=value.slice(lineStart,start),indent=(line.match(/^\s*/)||[""])[0];
+  const opens=/[{\[(]\s*$/.test(line.trimEnd()),closes=/^\s*[}\])]/.test(value.slice(start));
+  if(indent||opens){e.preventDefault();const nextIndent=indent+(opens?"  ":"");const insertion="\n"+nextIndent+(opens&&closes?"\n"+indent:"");editor.setRangeText(insertion,start,end,"end");if(opens&&closes)editor.setSelectionRange(start+1+nextIndent.length,start+1+nextIndent.length);editor.dispatchEvent(new Event("input",{bubbles:true}));updateEditorCursorStatus(editor);return}
+ }
+}
+document.addEventListener("keydown",e=>{if(["code-editor","css-editor","js-editor"].includes(e.target.id))handleEditorKeydown(e)});
+document.addEventListener("keyup",e=>{if(["code-editor","css-editor","js-editor"].includes(e.target.id))updateEditorCursorStatus(e.target)});
+document.addEventListener("click",e=>{if(["code-editor","css-editor","js-editor"].includes(e.target.id))updateEditorCursorStatus(e.target)});
+
 function escapeSyntax(value){return value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function highlightTokens(source,language){
  const pattern=language==="html"
@@ -171,7 +204,7 @@ function setPreviewSize(size){browserTestViewport=size;const frame=$("#preview")
 window.addEventListener("message",e=>{if(e.source!==$("#preview")?.contentWindow)return;if(e.data?.type==="htmlnotes-browser-results"){renderBrowserTestResults(e.data.checks,e.data.viewport)}});
 document.addEventListener("click",e=>{const size=e.target.closest("[data-preview-size]");if(size)setPreviewSize(size.dataset.previewSize);if(e.target.id==="browser-test")requestBrowserTests()});
 
-function saveStudio(){const created=saveProjectVersion();persistProjects();showToast(created?"Proje kaydedildi ve yeni sürüm oluşturuldu.":"Proje kaydedildi; içerik değişmediği için yeni sürüm oluşturulmadı.")}
+function saveStudio(){clearTimeout(autosaveTimer);const created=saveProjectVersion();persistProjects();showToast(created?"Proje kaydedildi ve yeni sürüm oluşturuldu.":"Proje kaydedildi; içerik değişmediği için yeni sürüm oluşturulmadı.")}
 function exportStudio(){syncCurrentProject();persistProjects();const content=buildStudioDocument(),blob=new Blob([content],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="html-notes-project.html";a.click();URL.revokeObjectURL(url);showToast("HTML projesi dışa aktarıldı.")}
 document.addEventListener("click",e=>{const tab=e.target.closest("[data-editor-tab]");if(tab)setActiveEditor(tab.dataset.editorTab);if(e.target.id==="snippet-insert")insertEditorSnippet();if(e.target.id==="studio-format")formatActiveEditor();if(e.target.id==="run-code")runStudio();if(e.target.id==="studio-save")saveStudio();if(e.target.id==="studio-history"){renderVersionHistory();$("#version-history-panel").classList.remove("hidden")}if(e.target.id==="studio-history-close")$("#version-history-panel").classList.add("hidden");if(e.target.id==="studio-version-restore")restoreProjectVersion();if(e.target.id==="studio-export")exportStudio()});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&["code-editor","css-editor","js-editor"].includes(e.target.id)){e.preventDefault();runStudio()}});
