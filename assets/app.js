@@ -131,7 +131,7 @@ function highlightTokens(source,language){
  const pattern=language==="html"
  ?/(<!--[\s\S]*?-->|<!doctype\b[^>]*>|<\/?[a-zA-Z][\w:-]*|\/?>)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\bhttps?:\/\/[^\s"'<>]+)/gi
  :language==="css"
- ?/(\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b|\b(?:rgba?|hsla?)\([^)]*\)|\b(?:transparent|currentColor|black|white|red|green|blue|yellow|orange|purple|pink|gray|grey|silver|navy|teal|olive|maroon|lime|aqua|fuchsia)\b)|([.#]?[a-zA-Z_][\w-]*(?=\s*\{))|([a-zA-Z-]+(?=\s*:))|(--[\w-]+)|(\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|s|ms)?\b)|(!important\b)/gi
+ ?/(\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b|\b(?:rgba?|hsla?)\([^)]*\)|\b(?:transparent|currentColor|black|white|red|green|blue|yellow|orange|tomato|coral|crimson|gold|indigo|violet|cyan|khaki|plum|salmon|orchid|chocolate|beige|ivory|azure|aliceblue|whitesmoke|rebeccapurple|purple|pink|gray|grey|silver|navy|teal|olive|maroon|lime|aqua|fuchsia)\b)|([.#]?[a-zA-Z_][\w-]*(?=\s*\{))|([a-zA-Z-]+(?=\s*:))|(--[\w-]+)|(\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|s|ms)?\b)|(!important\b)/gi
  :/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|class|extends|this|try|catch|finally|throw|async|await|import|export|from|default|of|in|typeof|instanceof|void|null|undefined|true|false)\b)|(\b\d+(?:\.\d+)?\b)|(\b[A-Z][A-Za-z0-9_]*(?=\s*\())/g;
  let output="",last=0,match;
  while((match=pattern.exec(source))!==null){
