@@ -68,7 +68,7 @@ js:'document.querySelector("#demo-button")?.addEventListener("click", () => {\n 
 const studioKey="htmlnotes-studio-v1";
 let activeEditor="html";
 function getStudioValues(){return {html:$("#code-editor").value,css:$("#css-editor").value,js:$("#js-editor").value}}
-function setStudioValues(v){$("#code-editor").value=v.html||starter;$("#css-editor").value=v.css??studioDefaults.css;$("#js-editor").value=v.js??studioDefaults.js}
+function setStudioValues(v){$("#code-editor").value=v.html||starter;$("#css-editor").value=v.css??studioDefaults.css;$("#js-editor").value=v.js??studioDefaults.js;if(typeof refreshAllHighlights==="function")refreshAllHighlights()}
 
 
 function escapeSyntax(value){return value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
