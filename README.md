@@ -149,3 +149,8 @@ Open `monaco-lab.html` for a separate Monaco-powered workspace with native code 
 ### Integrated Monaco editor (main Code Studio)
 
 The Code Studio now offers a **Monaco editörünü aç** control inside the existing multi-file workspace. It mounts Monaco over the existing HTML/CSS/JavaScript textareas and synchronizes edits back into the original project buffers, so the existing project explorer, autosave, analysis, tests, preview and ZIP export continue to use the same source of truth. Switching files/languages refreshes the Monaco model. If the CDN is unavailable, the original textarea editor remains available. Monaco is loaded lazily when first enabled.
+
+
+### Monaco Problems panel
+
+The integrated Code Studio now has a Problems panel backed by Monaco language-service markers for HTML, CSS and JavaScript. It groups errors, warnings and informational diagnostics across the three core files. Selecting a diagnostic switches to its file and navigates the editor to the reported line and column. These are editor diagnostics, not a substitute for running the project or browser tests.
