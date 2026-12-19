@@ -154,3 +154,8 @@ The Code Studio now offers a **Monaco editörünü aç** control inside the exis
 ### Monaco Problems panel
 
 The integrated Code Studio now has a Problems panel backed by Monaco language-service markers for HTML, CSS and JavaScript. It groups errors, warnings and informational diagnostics across the three core files. Selecting a diagnostic switches to its file and navigates the editor to the reported line and column. These are editor diagnostics, not a substitute for running the project or browser tests.
+
+
+## Module screenshots
+
+Real Chromium screenshots are generated and committed to the screenshots folder by the **Capture module screenshots** GitHub Actions workflow. Open the [screenshot gallery](screenshots/index.html) after the workflow finishes. The workflow captures the learning path, project dashboard, code laboratory, browser test report, code quality analysis, Testing Center, Monaco editor and Problems panel, quiz, HTML Arcade modes, encyclopedia, and Website Builder. Run it manually from **Actions → Capture module screenshots → Run workflow** when needed.
