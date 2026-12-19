@@ -11,6 +11,8 @@ HTML öğrenmek isteyenler için Türkçe, interaktif ve uygulama odaklı öğre
 - **İlerleme takibi:** Tamamlanan dersler tarayıcının localStorage alanında saklanır.
 - **Kod laboratuvarı:** HTML kodunu yaz, çalıştır ve sandbox içinde canlı önizle.
 - **Bilgi kontrolü:** Çoktan seçmeli sorular ve anında geri bildirim.
+- **Oyunlaştırma:** XP, seviye ilerlemesi, ders tamamlama ödülleri ve başarı rozetleri.
+- **Kodlama görevleri:** Her modül için başlangıç kodu, gereksinim kontrolü ve sandbox önizlemesi.
 - **Responsive arayüz:** Masaüstü, tablet ve mobil ekranlarla uyumlu.
 - **Sıfır bağımlılık:** Vanilla HTML, CSS ve JavaScript.
 
