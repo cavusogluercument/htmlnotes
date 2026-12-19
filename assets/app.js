@@ -47,7 +47,7 @@ function openLesson(id){const l=lessons.find(x=>x.id===id),m=missions[id];if(!l)
 const oldRenderLessons=baseRenderLessons;
 function renderLessons(){oldRenderLessons();updateGameUI();const stats=document.querySelector(".stats-grid");if(stats&&!document.querySelector("#xp-stat")){const card=document.createElement("article");card.className="stat-card";card.id="xp-stat";card.innerHTML='<span class="stat-icon purple">✦</span><div><strong id="stat-xp">'+gameState.xp+'</strong><small>Kazanılan XP</small></div>';stats.appendChild(card);$("#stat-xp").textContent=gameState.xp}}
 const oldShowView=baseShowView;
-function showView(name){view=name;["learn","playground","quiz","arcade"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#crumb-current").textContent={learn:"Genel bakış",playground:"Kod laboratuvarı",quiz:"Bilgi kontrolü",arcade:"HTML Arcade"}[name];if(name==="learn"){renderLessons();renderTopics()}if(name==="quiz")renderQuiz();if(name==="arcade")arcadeTab("match")}
+function showView(name){view=name;["learn","playground","quiz","arcade","reference"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#crumb-current").textContent={learn:"Genel bakış",playground:"Kod laboratuvarı",quiz:"Bilgi kontrolü",arcade:"HTML Arcade",reference:"HTML Ansiklopedisi"}[name];if(name==="learn"){renderLessons();renderTopics()}if(name==="quiz")renderQuiz();if(name==="arcade")arcadeTab("match");if(name==="reference")renderReference()}
 updateGameUI();
 
 renderTopics();renderLessons();runCode();
@@ -97,3 +97,38 @@ document.addEventListener("dragover",e=>{if(e.target.closest("[data-right]"))e.p
 document.addEventListener("drop",e=>{const target=e.target.closest("[data-right]");if(!target)return;e.preventDefault();matchTry(Number(e.dataTransfer.getData("text/plain")),Number(target.dataset.right))});
 
 if(document.querySelector('#arcade-stage'))renderMatch();
+
+/* Searchable HTML reference library */
+const htmlReference=[
+{tag:"<!DOCTYPE html>",category:"Belge",title:"Belge türü bildirimi",desc:"Tarayıcıya belgenin HTML5 standardında olduğunu bildirir.",example:"<!DOCTYPE html>"},
+{tag:"<html>",category:"Belge",title:"Kök element",desc:"HTML belgesindeki diğer tüm elementleri kapsar. lang niteliği sayfa dilini belirtir.",example:'<html lang="tr">\n  ...\n</html>'},
+{tag:"<head>",category:"Belge",title:"Belge üst bilgisi",desc:"Başlık, karakter seti, açıklama ve stil bağlantısı gibi sayfa bilgilerini içerir.",example:"<head>\n  <meta charset=\"UTF-8\">\n  <title>Sayfam</title>\n</head>"},
+{tag:"<meta>",category:"Belge",title:"Metadata",desc:"Karakter seti, viewport ve açıklama gibi belge metaverilerini tanımlar.",example:'<meta name="viewport" content="width=device-width, initial-scale=1.0>'},
+{tag:"<title>",category:"Belge",title:"Sayfa başlığı",desc:"Tarayıcı sekmesinde ve arama sonuçlarında kullanılan belge başlığını belirtir.",example:"<title>HTML Öğreniyorum</title>"},
+{tag:"<body>",category:"Belge",title:"Görünen içerik",desc:"Kullanıcının sayfada gördüğü ana HTML içeriğini barındırır.",example:"<body>\n  <h1>Merhaba</h1>\n</body>"},
+{tag:"<h1> – <h6>",category:"Metin",title:"Başlık seviyeleri",desc:"İçeriği hiyerarşik başlıklara ayırır. Başlık seviyesini görsel boyuta göre değil yapısal önemine göre seç.",example:"<h1>Ana başlık</h1>\n<h2>Alt başlık</h2>"},
+{tag:"<p>",category:"Metin",title:"Paragraf",desc:"Metin paragrafı oluşturur.",example:"<p>HTML öğrenmeye başladım.</p>"},
+{tag:"<strong>",category:"Metin",title:"Güçlü önem",desc:"İçeriğin önemli veya ciddi olduğunu anlamsal olarak belirtir.",example:"<p><strong>Önemli:</strong> Kaydet.</p>"},
+{tag:"<em>",category:"Metin",title:"Vurgu",desc:"Metne anlamsal vurgu ekler.",example:"<p>Bu konu <em>çok</em> önemli.</p>"},
+{tag:"<a>",category:"Medya",title:"Bağlantı",desc:"Başka bir sayfaya, dosyaya veya sayfa içi konuma bağlantı verir. Hedef href ile tanımlanır.",example:'<a href="https://example.com">Siteyi aç</a>'},
+{tag:"<img>",category:"Medya",title:"Görsel",desc:"Sayfaya görsel ekler. src dosya yolunu, alt anlamlı alternatif metni belirtir.",example:'<img src="logo.png" alt="Site logosu">'},
+{tag:"<video>",category:"Medya",title:"Video",desc:"Video içeriği gömer. Kontroller için controls niteliği kullanılabilir.",example:'<video controls src="tanitim.mp4"></video>'},
+{tag:"<ul> / <ol>",category:"Liste",title:"Liste kapsayıcıları",desc:"ul sırasız, ol sıralı liste oluşturur. Öğeler li ile yazılır.",example:"<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>"},
+{tag:"<li>",category:"Liste",title:"Liste öğesi",desc:"Sıralı veya sırasız listenin bir öğesini belirtir.",example:"<ol>\n  <li>Planla</li>\n  <li>Uygula</li>\n</ol>"},
+{tag:"<form>",category:"Form",title:"Form kapsayıcısı",desc:"Kullanıcı girdilerini toplar. action ve method gönderim davranışını tanımlar.",example:'<form action="/kaydet" method="post">\n  ...\n</form>'},
+{tag:"<label>",category:"Form",title:"Alan etiketi",desc:"Form kontrolünün ne için kullanıldığını açıklar. for değeri ilgili kontrolün id değeriyle eşleşir.",example:'<label for="email">E-posta</label>\n<input id="email" type="email">'},
+{tag:"<input>",category:"Form",title:"Giriş alanı",desc:"Metin, e-posta, sayı, tarih ve benzeri kullanıcı girdilerini alır. type niteliği türü belirler.",example:'<input type="email" id="email" required>'},
+{tag:"<button>",category:"Form",title:"Düğme",desc:"Tıklanabilir eylem oluşturur. Form içinde type değerini açıkça belirlemek iyi pratiktir.",example:'<button type="submit">Gönder</button>'},
+{tag:"<table>",category:"Tablo",title:"Veri tablosu",desc:"İlişkili satır ve sütunlardan oluşan tablo verisini sunar. Sayfa düzeni kurmak için kullanma.",example:"<table>\n  <tr><th>Ad</th></tr>\n  <tr><td>Ayşe</td></tr>\n</table>"},
+{tag:"<header>",category:"Semantik",title:"Üst bölüm",desc:"Sayfa veya bölümün giriş içeriğini tanımlar.",example:"<header><h1>Site başlığı</h1></header>"},
+{tag:"<nav>",category:"Semantik",title:"Gezinme",desc:"Önemli gezinme bağlantılarını gruplar.",example:'<nav><a href="/">Ana sayfa</a></nav>'},
+{tag:"<main>",category:"Semantik",title:"Ana içerik",desc:"Belgenin baskın ana içeriğini belirtir. Genellikle sayfada bir adet bulunur.",example:"<main>\n  <h1>İçerik</h1>\n</main>"},
+{tag:"<section>",category:"Semantik",title:"Tematik bölüm",desc:"Kendi başlığı olan tematik içerik bölümünü gruplar.",example:"<section>\n  <h2>Hakkımızda</h2>\n</section>"},
+{tag:"<article>",category:"Semantik",title:"Bağımsız içerik",desc:"Tek başına dağıtılabilir veya yeniden kullanılabilir içerik birimini tanımlar.",example:"<article><h2>Haber</h2><p>...</p></article>"},
+{tag:"<footer>",category:"Semantik",title:"Alt bölüm",desc:"Sayfa veya bölümün alt bilgisini belirtir.",example:"<footer>© 2026</footer>"}
+];
+function renderReference(){const query=$("#reference-search")?.value.trim().toLocaleLowerCase("tr")||"",category=$("#reference-category")?.value||"all";const rows=htmlReference.filter(x=>(category==="all"||x.category===category)&&[x.tag,x.title,x.desc,x.category].join(" ").toLocaleLowerCase("tr").includes(query));$("#reference-count").textContent=rows.length+" / "+htmlReference.length+" etiket ve element";$("#reference-grid").innerHTML=rows.map((x,i)=>'<article class="reference-card"><div class="reference-card-top"><code>'+x.tag.replaceAll("<","&lt;").replaceAll(">","&gt;")+'</code><span class="lesson-tag">'+x.category+'</span></div><h3>'+x.title+'</h3><p>'+x.desc+'</p><pre><code>'+x.example.replaceAll("<","&lt;").replaceAll(">","&gt;")+'</code></pre><button class="secondary-button" data-reference-copy="'+i+'">Kodu laboratuvara aktar ↗</button></article>').join("")||'<div class="arcade-card">Aramana uygun HTML etiketi bulunamadı.</div>';window.currentReferenceRows=rows}
+document.addEventListener("input",e=>{if(e.target.id==="reference-search"||e.target.id==="reference-category")renderReference()});
+document.addEventListener("change",e=>{if(e.target.id==="reference-category")renderReference()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-reference-copy]");if(!b)return;const item=window.currentReferenceRows[Number(b.dataset.referenceCopy)];if(!item)return;showView("playground");$("#code-editor").value=item.example;runCode();showToast(item.tag+" laboratuvara aktarıldı.")});
+
