@@ -52,6 +52,31 @@ updateGameUI();
 
 renderTopics();renderLessons();runCode();
 
+/* Code Studio: HTML + CSS + JavaScript authoring */
+const studioDefaults={
+css:'body { font-family: Arial, sans-serif; padding: 2rem; background: #f4f6fb; color: #20283a; }\nh1 { color: #6556d8; }\n.card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 8px 24px #18213a18; }',
+js:'document.querySelector("#demo-button")?.addEventListener("click", () => {\n  document.querySelector("#message").textContent = "JavaScript çalışıyor!";\n});'
+};
+const studioKey="htmlnotes-studio-v1";
+let activeEditor="html";
+function getStudioValues(){return {html:$("#code-editor").value,css:$("#css-editor").value,js:$("#js-editor").value}}
+function setStudioValues(v){$("#code-editor").value=v.html||starter;$("#css-editor").value=v.css??studioDefaults.css;$("#js-editor").value=v.js??studioDefaults.js}
+function setActiveEditor(name){activeEditor=name;document.querySelectorAll("[data-editor-tab]").forEach(b=>b.classList.toggle("active",b.dataset.editorTab===name));["html","css","js"].forEach(k=>$("#"+(k==="html"?"code-editor":k+"-editor")).classList.toggle("hidden",k!==name));$("#active-filename").textContent={html:"index.html",css:"styles.css",js:"script.js"}[name];$("#active-language").textContent=name.toUpperCase()}
+function buildStudioDocument(){const v=getStudioValues();const safeJs=v.js.replace(/<\/script/gi,"<\\/script");const safeCss=v.css.replace(/<\/style/gi,"<\\/style");return v.html.replace(/<head([^>]*)>/i,'<head$1>\n<meta charset="UTF-8">\n<style>'+safeCss+'</style>').replace(/<\/body>/i,'<script>'+safeJs+'<\/script>\n</body>')}
+function runStudio(){const output=$("#studio-console");$("#preview-status").textContent="RUNNING";const doc=buildStudioDocument();$("#preview").srcdoc=doc;output.textContent="Önizleme güncellendi. JavaScript hataları burada gösterilir.";$("#preview").onload=()=>{$("#preview-status").textContent="READY"}}
+function saveStudio(){localStorage.setItem(studioKey,JSON.stringify(getStudioValues()));showToast("Kod taslağın bu tarayıcıya kaydedildi.")}
+function exportStudio(){const content=buildStudioDocument(),blob=new Blob([content],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="html-notes-project.html";a.click();URL.revokeObjectURL(url);showToast("HTML projesi dışa aktarıldı.")}
+document.addEventListener("click",e=>{const tab=e.target.closest("[data-editor-tab]");if(tab)setActiveEditor(tab.dataset.editorTab);if(e.target.id==="run-code")runStudio();if(e.target.id==="studio-save")saveStudio();if(e.target.id==="studio-export")exportStudio()});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&["code-editor","css-editor","js-editor"].includes(e.target.id)){e.preventDefault();runStudio()}});
+window.addEventListener("message",e=>{if(e.source!==$("#preview")?.contentWindow||e.data?.type!=="htmlnotes-error")return;$("#studio-console").textContent="JavaScript hatası: "+e.data.message;$("#preview-status").textContent="ERROR"});
+const originalRunCode=runCode;
+runCode=function(){runStudio()};
+const savedStudio=JSON.parse(localStorage.getItem(studioKey)||"null");
+setStudioValues(savedStudio||{html:starter,css:studioDefaults.css,js:studioDefaults.js});
+setActiveEditor("html");
+runStudio();
+
+
 /* HTML Arcade mini-games */
 const arcadeData={
 match:[
