@@ -85,3 +85,5 @@ body.light-mode .completion-option{color:#26334b}body.light-mode .completion-opt
 .version-history-controls{margin-top:12px}
 .version-history-controls select{min-width:0;flex:1;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text)}
 @media(max-width:640px){.version-history-controls{align-items:stretch;flex-direction:column}.save-status{display:none}}
+
+.editor-cursor-status{margin-left:auto;color:var(--muted);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}@media(max-width:520px){.editor-cursor-status{display:none}}
