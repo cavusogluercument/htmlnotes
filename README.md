@@ -1,32 +1,69 @@
-# htmlnotes
+# HTML Notes — Learn by Building
 
-HTML is a markup language that defines the structure of web pages. It organizes content such as text, links and media using tags and allows them to be displayed in browsers. It is the cornerstone of web development.
+HTML öğrenmek isteyenler için Türkçe, interaktif ve uygulama odaklı öğrenme platformu.
 
-# HTML Notları
+![HTML Notes](https://img.shields.io/badge/HTML5-learning-orange) ![CSS](https://img.shields.io/badge/CSS3-responsive-blue) ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-yellow)
 
-Bu repository, HTML (HyperText Markup Language) hakkında temel bilgiler içermektedir. HTML, web sayfalarını oluşturmak için kullanılan bir işaretleme dilidir.
+## ✨ Özellikler
 
-## Temel Yapı
+- **Öğrenme yolu:** HTML temellerinden semantik HTML ve erişilebilirliğe uzanan 8 modül.
+- **Ders arama ve filtreleme:** Konuya ve seviyeye göre dersleri keşfet.
+- **İlerleme takibi:** Tamamlanan dersler tarayıcının localStorage alanında saklanır.
+- **Kod laboratuvarı:** HTML kodunu yaz, çalıştır ve sandbox içinde canlı önizle.
+- **Bilgi kontrolü:** Çoktan seçmeli sorular ve anında geri bildirim.
+- **Responsive arayüz:** Masaüstü, tablet ve mobil ekranlarla uyumlu.
+- **Sıfır bağımlılık:** Vanilla HTML, CSS ve JavaScript.
 
-HTML belgesi `<html>` etiketi içinde başlar ve `</html>` etiketi ile biter. Sayfa başlığını tanımlamak için `<head>` ve `<title>` etiketleri kullanılır. Sayfa içeriğini tanımlamak için `<body>` etiketi kullanılır.
+## 🚀 Başlangıç
 
-## Bağlantılar
+```bash
+git clone https://github.com/cavusogluercument/htmlnotes.git
+cd htmlnotes
+python -m http.server 8000
+```
 
-- Diğer sayfalara veya kaynaklara bağlantı oluşturmak için `<a>` (anchor) etiketi kullanılır.
-- Bağlantılara URL veya dosya yolu eklemek için `href` özniteliği kullanılır.
+Tarayıcıda `http://localhost:8000` adresini aç. Alternatif olarak `index.html` dosyasını doğrudan açabilirsin.
 
-## Resimler
+## 📁 Proje yapısı
 
-- Sayfaya resim eklemek için `<img>` etiketi kullanılır.
-- Resim dosyasının yolunu belirtmek için `src` özniteliği kullanılır.
+```text
+htmlnotes/
+├── index.html
+├── assets/
+│   ├── app.js
+│   └── styles.css
+├── 001_html_belgesi.html
+├── ...
+├── 039_html_tablo_ornekleri_7.html
+├── style.css
+└── README.md
+```
 
-## Liste ve Tablolar
+Numaralandırılmış HTML dosyaları orijinal örnek arşividir ve korunmuştur. Yeni öğrenme arayüzü bu örneklerden bağımsız çalışır.
 
-- Sırasız liste oluşturmak için `<ul>`, sıralı liste için `<ol>` kullanılır.
-- Liste öğeleri `<li>` etiketi içinde yer alır.
-- Tablo oluşturmak için `<table>`, satırlar için `<tr>`, hücreler için `<td>` ve başlık hücreleri için `<th>` etiketleri kullanılır.
+## 🧭 Öğrenme müfredatı
 
-## Formlar
+1. HTML belgesinin yapısı
+2. Başlıklar ve paragraflar
+3. Bağlantılar ve görseller
+4. Listeler
+5. Tablolar
+6. Formlar ve kullanıcı girdileri
+7. CSS ile görünüm
+8. Semantik HTML ve erişilebilirlik
 
-- Kullanıcı girişi almak için `<form>` etiketi kullanılır.
-- Metin kutuları, şifre alanları, onay kutuları gibi formlar için çeşitli etiketler bulunur (`<input>`, `<textarea>`, `<select>`).
+## 🛠️ Teknolojiler
+
+HTML5 · CSS3 · Vanilla JavaScript · localStorage · Sandboxed iframe
+
+## 🔐 Güvenlik
+
+Kod laboratuvarındaki önizleme sandbox edilmiş bir iframe içinde çalışır. Bu platform güvenilmeyen kodları sunucu tarafında çalıştırmak için tasarlanmamıştır.
+
+## 📄 Lisans
+
+Henüz lisans belirtilmemiştir. Açık kaynak dağıtımı planlanıyorsa uygun bir lisans eklenmelidir.
+
+---
+
+**Merak et. Üret. Geliştir.**
