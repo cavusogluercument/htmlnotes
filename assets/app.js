@@ -99,6 +99,7 @@ function updateEditorCursorStatus(editor){
 }
 function isVoidHtmlTag(tag){return new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]).has(tag.toLowerCase())}
 function handleEditorKeydown(e){
+ if(e.defaultPrevented)return;
  const editor=e.target,language=({"code-editor":"html","css-editor":"css","js-editor":"js"})[editor.id],start=editor.selectionStart,end=editor.selectionEnd,value=editor.value;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveStudio();return}
  if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();if(start!==end){const selected=value.slice(start,end),replacement=selected.split("\n").map(line=>"  "+line).join("\n");editor.setRangeText(replacement,start,end,"select")}else editor.setRangeText("  ",start,end,"end");editor.dispatchEvent(new Event("input",{bubbles:true}));updateEditorCursorStatus(editor);return}
