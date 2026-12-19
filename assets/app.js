@@ -47,7 +47,53 @@ function openLesson(id){const l=lessons.find(x=>x.id===id),m=missions[id];if(!l)
 const oldRenderLessons=baseRenderLessons;
 function renderLessons(){oldRenderLessons();updateGameUI();const stats=document.querySelector(".stats-grid");if(stats&&!document.querySelector("#xp-stat")){const card=document.createElement("article");card.className="stat-card";card.id="xp-stat";card.innerHTML='<span class="stat-icon purple">✦</span><div><strong id="stat-xp">'+gameState.xp+'</strong><small>Kazanılan XP</small></div>';stats.appendChild(card);$("#stat-xp").textContent=gameState.xp}}
 const oldShowView=baseShowView;
-function showView(name){oldShowView(name);if(name==="learn"){renderLessons();renderTopics()}}
+function showView(name){oldShowView(name);if(name==="learn"){renderLessons();renderTopics()}if(name==="arcade")arcadeTab("match")}
 updateGameUI();
 
 renderTopics();renderLessons();runCode();
+
+/* HTML Arcade mini-games */
+const arcadeData={
+match:[
+{tag:"<h1>",meaning:"En önemli sayfa başlığı"},
+{tag:"<p>",meaning:"Paragraf metni"},
+{tag:"<a>",meaning:"Bağlantı oluşturur"},
+{tag:"<img>",meaning:"Sayfaya görsel ekler"},
+{tag:"<ul>",meaning:"Sırasız liste"},
+{tag:"<form>",meaning:"Kullanıcı girdilerini toplar"}
+],
+bugs:[
+{title:"Görsel erişilebilirliği",code:'<img src="cat.jpg">',choices:["img etiketinde alt metni eksik","src yerine href kullanılmalı","img etiketi kapatılmalı"],answer:0,explain:"Görselin amacını açıklayan alt metni ekle: alt=\"Kedi\"."},
+{title:"Bağlantı hedefi",code:'<a>OpenAI</a>',choices:["a etiketi yerine p kullanılmalı","href özelliği eksik","a etiketi kapanmıyor"],answer:1,explain:"Bağlantının hedefi href özelliğiyle belirtilir."},
+{title:"Liste yapısı",code:'<ul><p>Elma</p></ul>',choices:["ul içinde li kullanılmalı","ul etiketi başlık olmalı","p etiketi alt özelliği almalı"],answer:0,explain:"Liste öğeleri ul veya ol içinde li etiketiyle tanımlanır."},
+{title:"Form etiketi",code:'<label for="email">E-posta</label><input id="name" type="email">',choices:["input type number olmalı","label for ile input id eşleşmeli","form etiketi kapatılmamalı"],answer:1,explain:"label for değeri, ilişkili input alanının id değeriyle aynı olmalıdır."}
+],
+boss:[
+{q:"Bir sayfada ana içerik alanını hangi semantik etiket belirtir?",o:["<section>","<main>","<aside>","<footer>"],a:1,e:"main, sayfanın baskın ve ana içeriğini belirtir."},
+{q:"Bir form alanını açıklayan etiketi input ile bağlamak için ne kullanılır?",o:["label for ve input id","label src ve input href","name ve class","title ve alt"],a:0,e:"label for değeri input id ile eşleşir."},
+{q:"Tablo sütunlarını birleştiren özellik hangisidir?",o:["rowspan","colspan","merge","spanrow"],a:1,e:"colspan bir hücrenin kaç sütuna yayılacağını belirler."},
+{q:"Aşağıdakilerden hangisi görsel için doğru erişilebilirlik yaklaşımıdır?",o:["alt metnini her zaman dosya adı yapmak","Görseli açıklayan anlamlı alt metin vermek","Görselde alt kullanmamak","Açıklamayı yalnızca title içine yazmak"],a:1,e:"Alt metin görselin işlevini veya anlamını bağlama göre açıklar."},
+{q:"Sayfa navigasyon bağlantılarını hangi semantik etiket gruplar?",o:["<nav>","<article>","<figure>","<time>"],a:0,e:"nav, sayfa veya site içi gezinme bağlantılarını gruplar."}
+]};
+let matchSelections={left:null,right:null,matched:[]},bugIndex=0,bossIndex=0,bossScore=0,bossAnswered=false;
+function arcadeTab(name){document.querySelectorAll("[data-game]").forEach(b=>b.classList.toggle("selected",b.dataset.game===name));if(name==="match")renderMatch();if(name==="bug")renderBug();if(name==="boss")renderBoss()}
+function renderMatch(){matchSelections={left:null,right:null,matched:[]};const left=[...arcadeData.match].sort(()=>Math.random()-.5),right=[...arcadeData.match].sort(()=>Math.random()-.5);matchSelections.left=left;matchSelections.right=right;const root=$("#arcade-stage");root.innerHTML='<div class="arcade-card"><div class="arcade-head"><div><div class="eyebrow">OYUN 01 · EŞLEŞTİR</div><h2>Doğru etiketi bul</h2><p>Soldaki HTML etiketini sağdaki açıklamayla eşleştir. Sürükleyebilir veya sırayla dokunabilirsin.</p></div><span class="xp-pill">+30 XP</span></div><div class="match-board"><div><h3>HTML etiketleri</h3><div class="match-list">'+left.map((x,i)=>'<button draggable="true" class="match-item" data-left="'+i+'">'+x.tag+'</button>').join("")+'</div></div><div><h3>Görevleri</h3><div class="match-list">'+right.map((x,i)=>'<button class="match-item match-target" data-right="'+i+'">'+x.meaning+'</button>').join("")+'</div></div></div><div id="match-feedback" class="mission-feedback">Eşleşme: 0 / 6</div><button id="match-reset" class="secondary-button">Yeniden karıştır</button></div>'}
+function matchTry(li,ri){if(matchSelections.matched.includes(li)||matchSelections.matched.includes("r"+ri))return;const a=matchSelections.left[li],b=matchSelections.right[ri],ok=a.tag===b.tag;const feedback=$("#match-feedback");if(ok){matchSelections.matched.push(li,"r"+ri);document.querySelector('[data-left="'+li+'"]').classList.add("matched");document.querySelector('[data-right="'+ri+'"]').classList.add("matched");feedback.textContent="Doğru eşleşme! "+(matchSelections.matched.length/2)+" / 6";feedback.className="mission-feedback success";if(matchSelections.matched.length===12){if(!gameState.challenges.includes("arcade-match")){gameState.challenges.push("arcade-match");gameState.xp+=30;saveGame();showToast("Etiket ustası! +30 XP");}feedback.textContent="Harika! Tüm etiketleri doğru eşleştirdin. +30 XP";}}else{feedback.textContent="Bu eşleşme doğru değil. Tekrar dene.";feedback.className="mission-feedback error";}}
+function renderBug(){const item=arcadeData.bugs[bugIndex%arcadeData.bugs.length];$("#arcade-stage").innerHTML='<div class="arcade-card"><div class="arcade-head"><div><div class="eyebrow">OYUN 02 · HATA AVCISI</div><h2>'+item.title+'</h2><p>Kod parçasını incele ve doğru problemi seç.</p></div><span class="xp-pill">+20 XP</span></div><pre class="bug-code"><code>'+item.code.replaceAll("<","&lt;").replaceAll(">","&gt;")+'</code></pre><div class="bug-options">'+item.choices.map((c,i)=>'<button class="quiz-option" data-bug="'+i+'">'+c+'</button>').join("")+'</div><div id="bug-feedback" class="mission-feedback"></div><button id="bug-next" class="primary-button" disabled>Sonraki hata →</button><div class="game-count">Soru '+(bugIndex%arcadeData.bugs.length+1)+' / '+arcadeData.bugs.length+'</div></div>'}
+function renderBoss(){const q=arcadeData.boss[bossIndex];if(!q){const cleared=bossScore>=4;$("#arcade-stage").innerHTML='<div class="arcade-card boss-result"><div class="eyebrow">BÖLÜM SONU</div><h2>'+(cleared?"Boss yenildi! 🏆":"Bir tur daha dene!")+'</h2><p>Sonucun: '+bossScore+' / '+arcadeData.boss.length+'</p><p>'+(cleared?"HTML temel bilgilerini başarıyla kanıtladın.":"Boss sınavını geçmek için en az 4 doğru cevap gerekiyor.")+'</p><button class="primary-button" id="boss-retry">Yeniden dene</button></div>';if(cleared&&!gameState.challenges.includes("arcade-boss")){gameState.challenges.push("arcade-boss");gameState.xp+=100;gameState.badges.push("boss-slayer");saveGame();showToast("Boss Ustası rozeti ve +100 XP!");}return}$("#arcade-stage").innerHTML='<div class="arcade-card"><div class="arcade-head"><div><div class="eyebrow">OYUN 03 · BOSS SINAVI</div><h2>HTML Bilgi Ustası</h2><p>En az 4 doğru cevap vererek boss sınavını geç.</p></div><span class="xp-pill">+100 XP</span></div><div class="quiz-progress"><span style="width:'+((bossIndex)/arcadeData.boss.length*100)+'%"></span></div><div class="game-count">Soru '+(bossIndex+1)+' / '+arcadeData.boss.length+' · Doğru: '+bossScore+'</div><div class="quiz-question">'+q.q+'</div>'+q.o.map((o,i)=>'<button class="quiz-option" data-boss="'+i+'">'+o.replaceAll("<","&lt;").replaceAll(">","&gt;")+'</button>').join("")+'<div id="boss-feedback" class="mission-feedback"></div><button id="boss-next" class="primary-button" disabled>'+(bossIndex===arcadeData.boss.length-1?"Sonucu gör":"Sonraki soru →")+'</button></div>'}
+document.addEventListener("click",e=>{
+const game=e.target.closest("[data-game]");if(game){arcadeTab(game.dataset.game);return}
+const left=e.target.closest("[data-left]");if(left){const li=Number(left.dataset.left);const ri=matchSelections.pendingRight;if(ri!==undefined){delete matchSelections.pendingRight;matchTry(li,ri)}else matchSelections.pendingLeft=li;left.classList.add("selected");return}
+const right=e.target.closest("[data-right]");if(right){const ri=Number(right.dataset.right);if(matchSelections.pendingLeft!==undefined){const li=matchSelections.pendingLeft;delete matchSelections.pendingLeft;matchTry(li,ri)}else matchSelections.pendingRight=ri;right.classList.add("selected");return}
+const bug=e.target.closest("[data-bug]");if(bug){const item=arcadeData.bugs[bugIndex%arcadeData.bugs.length],choice=Number(bug.dataset.bug),ok=choice===item.answer;document.querySelectorAll("[data-bug]").forEach((b,i)=>{b.disabled=true;if(i===item.answer)b.classList.add("correct");if(i===choice&&!ok)b.classList.add("wrong")});$("#bug-feedback").textContent=(ok?"Doğru yakaladın! ":"Henüz değil. ")+item.explain;$("#bug-feedback").className="mission-feedback "+(ok?"success":"error");$("#bug-next").disabled=false;if(ok&&!gameState.challenges.includes("bug-"+bugIndex)){gameState.challenges.push("bug-"+bugIndex);gameState.xp+=20;saveGame();showToast("+20 XP");}return}
+if(e.target.id==="bug-next"){bugIndex++;renderBug();return}
+const boss=e.target.closest("[data-boss]");if(boss&&!bossAnswered){bossAnswered=true;const q=arcadeData.boss[bossIndex],choice=Number(boss.dataset.boss),ok=choice===q.a;document.querySelectorAll("[data-boss]").forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");if(i===choice&&!ok)b.classList.add("wrong")});if(ok)bossScore++;$("#boss-feedback").textContent=(ok?"Doğru! ":"Yanlış. ")+q.e;$("#boss-feedback").className="mission-feedback "+(ok?"success":"error");$("#boss-next").disabled=false;return}
+if(e.target.id==="boss-next"){bossIndex++;bossAnswered=false;renderBoss();return}
+if(e.target.id==="boss-retry"){bossIndex=0;bossScore=0;bossAnswered=false;renderBoss();return}
+if(e.target.id==="match-reset")renderMatch();
+});
+document.addEventListener("dragstart",e=>{const item=e.target.closest("[data-left]");if(item)e.dataTransfer.setData("text/plain",item.dataset.left)});
+document.addEventListener("dragover",e=>{if(e.target.closest("[data-right]"))e.preventDefault()});
+document.addEventListener("drop",e=>{const target=e.target.closest("[data-right]");if(!target)return;e.preventDefault();matchTry(Number(e.dataTransfer.getData("text/plain")),Number(target.dataset.right))});
+
+if(document.querySelector('#arcade-stage'))renderMatch();
