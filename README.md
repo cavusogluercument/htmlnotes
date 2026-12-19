@@ -13,6 +13,7 @@ HTML öğrenmek isteyenler için Türkçe, interaktif ve uygulama odaklı öğre
 - **Project Workspace:** Birden fazla projeyi oluşturma, seçme, çoğaltma ve silme; proje dosyalarını tarayıcıda saklama ve HTML/CSS/JS/README içeren ZIP paketi indirme.
 - **Project Dashboard:** Projeleri kartlarla listeleme, arama, açma, çoğaltma ve ZIP indirme; proje ve kod karakteri özetleri.
 - **Code Quality Analyzer:** HTML/SEO/semantik/erişilebilirlik kontrolleri, CSS parantez denetimi ve JavaScript sözdizimi kontrolü; önem seviyeli bulgular ve açıklamalı kalite puanı.
+- **Testing Center:** HTML ayrıştırma, title/h1, benzersiz ID, görsel alt metni, form etiketleri, viewport, SEO description, CSS parantezleri, responsive media query ve JavaScript sözdizimi için 12 otomatik kontrol.
 - **Bilgi kontrolü:** Çoktan seçmeli sorular ve anında geri bildirim.
 - **Oyunlaştırma:** XP, seviye ilerlemesi, ders tamamlama ödülleri ve başarı rozetleri.
 - **Kodlama görevleri:** Her modül için başlangıç kodu, gereksinim kontrolü ve sandbox önizlemesi.
