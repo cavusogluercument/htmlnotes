@@ -211,7 +211,6 @@ function formatHtmlSource(source){const tokens=source.match(/<!--[\s\S]*?-->|<![
 function formatCssSource(source){let out="",depth=0,line="";const flush=(forceSemicolon=false)=>{let v=line.trim();if(v&&forceSemicolon&&!/[;{}]$/.test(v))v+=";";if(v)out+="  ".repeat(depth)+v+"\n";line=""};for(const ch of source){if(ch==="{"){const selector=line.trim();line="";out+="  ".repeat(depth)+(selector?selector+" ":"")+"{\n";depth++;}else if(ch==="}"){flush(true);depth=Math.max(0,depth-1);out+="  ".repeat(depth)+"}\n";}else if(ch===";"){line+=";";flush()}else if(ch==="\n"){flush()}else line+=ch}flush();return out.trimEnd()}
 
 function formatJavaScriptSource(source){
- if(/\/(?![/*])/.test(source)&&/\/[^\n]*[gimsuy]*\s*[;),}]/.test(source))return {ok:false,reason:"Regex ifadeleri algılandı. Kaynak güvenle biçimlendirilemedi; içerik değiştirilmedi."};
  if(new RegExp("\x60[^\x60]*\\$\\{").test(source))return {ok:false,reason:"Template literal interpolasyonu algılandı. Güvenli biçimlendirme için bu kodu değiştirmedim."};
  const tokens=[];let i=0;
  while(i<source.length){
@@ -221,6 +220,13 @@ function formatJavaScriptSource(source){
   if(ch==="/"&&source[i+1]==="*"){let j=source.indexOf("*/",i+2);if(j<0)return {ok:false,reason:"Kapanmamış yorum bulundu; kod değiştirilmedi."};tokens.push({v:source.slice(i,j+2),type:"comment"});i=j+2;continue}
   if(ch==="'"||ch==='"'||ch==="\x60"){const quote=ch;let j=i+1,closed=false;while(j<source.length){if(source[j]==="\\"){j+=2;continue}if(source[j]===quote){j++;closed=true;break}j++}if(!closed)return {ok:false,reason:"Kapanmamış metin ifadesi bulundu; kod değiştirilmedi."};tokens.push({v:source.slice(i,j),type:"literal"});i=j;continue}
   if(/[A-Za-z_$0-9]/.test(ch)){let j=i+1;while(j<source.length&&/[A-Za-z0-9_$\.]/.test(source[j]))j++;tokens.push({v:source.slice(i,j),type:"word"});i=j;continue}
+  if(ch==="/"&&["=","(","[",",",":",";","!","?","return","=>","&&","||","??"].includes(tokens[tokens.length-1]?.v)){
+   let j=i+1,inClass=false,closed=false;
+   while(j<source.length){if(source[j]==="\\"){j+=2;continue}if(source[j]==="[")inClass=true;else if(source[j]==="]")inClass=false;else if(source[j]==="/"&&!inClass){j++;closed=true;break}if(source[j]==="\n")break;j++}
+   if(!closed)return {ok:false,reason:"Düzenli ifade tamamlanmamış; kod değiştirilmedi."};
+   while(j<source.length&&/[a-z]/i.test(source[j]))j++;
+   tokens.push({v:source.slice(i,j),type:"literal"});i=j;continue
+  }
   const op=["===","!==",">>>","**=","=>","==","!=","<=",">=","++","--","&&","||","??","?.","+=","-=","*=","/=","%=","**","<<",">>"].find(x=>source.startsWith(x,i));
   if(op){tokens.push({v:op,type:"op"});i+=op.length;continue}
   tokens.push({v:ch,type:"punct"});i++;
