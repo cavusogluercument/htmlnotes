@@ -19,6 +19,7 @@
       <div class="side-label">ÖĞRENME ALANI</div>
       <nav class="side-nav" aria-label="Ana menü">
         <button class="nav-item active" data-view="learn"><span>▦</span> Öğrenme yolu</button>
+        <button class="nav-item" data-view="dashboard"><span>▤</span> Projelerim</button>
         <button class="nav-item" data-view="playground"><span>⌘</span> Kod laboratuvarı</button>
         <button class="nav-item" data-view="quiz"><span>✳</span> Bilgi kontrolü</button>
         <button class="nav-item" data-view="arcade"><span>⚡</span> HTML Arcade</button>
@@ -39,6 +40,7 @@
         <div class="lesson-grid" id="lesson-grid"></div>
         <div class="bottom-cta"><div><span class="cta-icon">⌘</span><div><strong>Öğrendiklerini hemen dene</strong><small>Kod laboratuvarında HTML yaz, canlı sonucu gör.</small></div></div><button class="primary-button" data-open="playground">Laboratuvara git <span>→</span></button></div>
       </section>
+      <section class="page-content hidden" id="view-dashboard"><div class="page-title"><div class="eyebrow">PROJE YÖNETİMİ</div><h1>Projelerim</h1><p>Web geliştirme çalışmalarını tek yerden yönet, aç ve dışa aktar.</p></div><div class="dashboard-summary" id="project-dashboard-summary"></div><div class="project-dashboard-toolbar"><input id="project-dashboard-search" type="search" placeholder="Proje ara..." aria-label="Projelerde ara"><button class="primary-button" id="dashboard-new-project">＋ Yeni proje oluştur</button></div><div id="project-dashboard-grid" class="project-dashboard-grid"></div></section>
       <section class="page-content hidden" id="view-playground">
         <div class="page-title"><div class="eyebrow">UYGULAMALI ÖĞRENME</div><h1>Kod laboratuvarı</h1><p>HTML kodunu düzenle ve tarayıcı çıktısını anında incele.</p></div>
         <div class="playground-toolbar"><div><span class="live-dot"></span> Canlı önizleme</div><div><button class="secondary-button" id="reset-code">Sıfırla</button><button class="primary-button" id="run-code">▶ Çalıştır</button></div></div>
