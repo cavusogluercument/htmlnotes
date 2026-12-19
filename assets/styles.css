@@ -67,3 +67,9 @@ body.light-mode .completion-option{color:#26334b}body.light-mode .completion-opt
 .folder-actions,.file-actions{display:inline-flex;align-items:center;gap:7px;margin-left:auto;color:var(--muted);font-size:12px}.folder-actions [data-rename-folder],.folder-actions [data-delete-folder],.file-actions [data-rename-file],.file-actions [data-delete-file]{cursor:pointer;padding:0 2px}.folder-actions [data-rename-folder]:hover,.file-actions [data-rename-file]:hover{color:var(--accent)}#workspace-search{border:1px solid var(--line);border-radius:5px;background:var(--panel2);color:var(--text);padding:3px 7px;cursor:pointer}
 
 #file-import-trigger{border:1px solid var(--line);border-radius:5px;background:var(--panel2);color:var(--text);padding:3px 7px;cursor:pointer}
+
+.syntax-editor{position:relative;padding-left:3.8rem}
+.line-number-gutter{position:absolute;z-index:2;top:0;bottom:0;left:0;width:3.1rem;overflow:hidden;padding:16px 9px 24px 0;text-align:right;color:var(--muted);opacity:.72;font:inherit;font-size:12px;line-height:1.65;white-space:pre;pointer-events:none;user-select:none;border-right:1px solid var(--line)}
+.syntax-editor .syntax-highlight,.syntax-editor textarea{padding-left:12px}
+#file-tree-search{width:calc(100% - 16px);margin:8px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--panel2);color:var(--text);font:inherit;font-size:12px}
+#file-tree [hidden]{display:none!important}
