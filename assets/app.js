@@ -223,3 +223,37 @@ const savedBuilder=JSON.parse(localStorage.getItem(builderKey)||"null");if(Array
 function syncBuilderThemeControls(){const ids={accent:"builder-accent",background:"builder-bg",font:"builder-font",contentWidth:"builder-content-width"};Object.entries(ids).forEach(([key,id])=>{const el=$("#"+id);if(el)el.value=builderTheme[key]});const width=$("#builder-width-value");if(width)width.textContent=builderTheme.contentWidth+" px"}
 document.addEventListener("input",e=>{const map={"builder-accent":"accent","builder-bg":"background","builder-font":"font","builder-content-width":"contentWidth"};const key=map[e.target.id];if(!key)return;builderTheme[key]=key==="contentWidth"?Number(e.target.value):e.target.value;if(key==="contentWidth")$("#builder-width-value").textContent=builderTheme.contentWidth+" px";renderBuilder()});
 syncBuilderThemeControls();
+
+
+/* Code Quality Analyzer */
+function analyzeProject(){
+ const files=getStudioValues(),issues=[],html=files.html||"",css=files.css||"",code=files.js||"";
+ const add=(severity,category,title,detail,line)=>issues.push({severity,category,title,detail,line:line||null});
+ const lineAt=(src,index)=>src.slice(0,index).split("\n").length;
+ if(!/<html\b[^>]*\blang\s*=/i.test(html))add("warning","HTML","Sayfa dili tanımlanmamış","<html> etiketine lang=\"tr\" ekle.",1);
+ if(!/<title\b[^>]*>[\s\S]*?<\/title>/i.test(html))add("error","SEO","Sayfa başlığı eksik","<head> içine açıklayıcı bir <title> ekle.");
+ if(!/<meta\b[^>]*name\s*=\s*["']description["']/i.test(html))add("warning","SEO","Meta açıklaması eksik","Arama sonuçları için meta description ekle.");
+ if(!/<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(html))add("warning","Responsive","Viewport etiketi eksik","Mobil uyum için viewport meta etiketi ekle.");
+ if(!/<h1\b/i.test(html))add("warning","Semantik","Ana başlık bulunamadı","Sayfanın konusunu anlatan bir h1 ekle.");
+ const h1=(html.match(/<h1\b/gi)||[]).length;if(h1>1)add("warning","Semantik","Birden fazla h1 bulundu","Tek ana h1 kullanıp alt başlıkları h2/h3 ile sırala.");
+ const headings=[...html.matchAll(/<h([1-6])\b/gi)];for(let i=1;i<headings.length;i++)if(Number(headings[i][1])>Number(headings[i-1][1])+1){add("warning","Erişilebilirlik","Başlık seviyesi atlanmış","Başlık hiyerarşisini sırayla ilerlet.",lineAt(html,headings[i].index));break}
+ for(const m of html.matchAll(/<img\b[^>]*>/gi)){if(!/\balt\s*=/i.test(m[0]))add("error","Erişilebilirlik","Görselde alt niteliği eksik","img için açıklayıcı alt metni veya dekoratifse alt=\"\" kullan.",lineAt(html,m.index));if(!/\bsrc\s*=/i.test(m[0]))add("error","HTML","Görsel kaynağı eksik","img etiketine src ekle.",lineAt(html,m.index))}
+ for(const m of html.matchAll(/<a\b[^>]*>/gi)){if(!/\bhref\s*=/i.test(m[0]))add("warning","HTML","Bağlantıda href eksik","Bağlantı hedefine href ekle.",lineAt(html,m.index));if(/\btarget\s*=\s*["']_blank["']/i.test(m[0])&&!/\brel\s*=\s*["'][^"']*noopener/i.test(m[0]))add("warning","Güvenlik","Yeni sekme bağlantısında rel eksik","target=\"_blank\" için rel=\"noopener noreferrer\" kullan.",lineAt(html,m.index))}
+ for(const m of html.matchAll(/<button\b[^>]*>/gi))if(!/\btype\s*=/i.test(m[0]))add("info","HTML","Buton türü açıkça belirtilmemiş","button için type=\"button\" veya type=\"submit\" belirt.",lineAt(html,m.index));
+ for(const m of html.matchAll(/<input\b[^>]*>/gi)){const id=(m[0].match(/\bid\s*=\s*["']([^"']+)/i)||[])[1];const labelled=/\baria-label\s*=/i.test(m[0])||(id&&(html.includes('for="'+id+'"')||html.includes("for='"+id+"'")));if(!labelled)add("warning","Erişilebilirlik","Form alanının etiketi bulunamadı","input için eşleşen label veya aria-label ekle.",lineAt(html,m.index))}
+ if(!/<main\b/i.test(html))add("info","Semantik","main bölümü kullanılmamış","Ana içeriği <main> içinde gruplamayı düşün.");
+ if(!/<footer\b/i.test(html))add("info","Semantik","footer bölümü kullanılmamış","Sayfa alt bilgisini <footer> ile tanımlayabilirsin.");
+ if(!/<\/html\s*>/i.test(html))add("error","HTML","Kapanış html etiketi eksik","Belgenin sonunda </html> bulunmalı.");
+ const ids=[...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map(m=>m[1]);[...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))].forEach(id=>add("error","HTML","Tekrarlanan id: "+id,"Her id belge içinde benzersiz olmalıdır."));
+ let depth=0;for(let i=0;i<css.length;i++){if(css[i]==="{")depth++;if(css[i]==="}")depth--;if(depth<0){add("error","CSS","Fazladan kapanış parantezi","Bu noktada eşleşen bir { bulunamadı.",lineAt(css,i));depth=0}}if(depth>0)add("error","CSS","CSS bloğu kapatılmamış","Eksik } parantezini tamamla.",lineAt(css,css.length));
+ if(/!important\s*!important/i.test(css))add("warning","CSS","Tekrarlanan !important","Seçicileri düzenleyerek öncelik çatışmasını çöz.");
+ if(code.trim()){try{new Function(code)}catch(error){add("error","JavaScript","JavaScript sözdizimi hatası",error.message)}}else add("info","JavaScript","Henüz JavaScript kodu yok","script.js dosyasına etkileşim kodu ekleyebilirsin.");
+ if(!issues.length)add("success","Genel","Belirgin sorun bulunamadı","Temel statik kontroller başarıyla tamamlandı.");
+ const weights={error:15,warning:7,info:2,success:0},score=Math.max(0,100-issues.reduce((n,x)=>n+(weights[x.severity]||0),0));
+ const panel=$("#code-analysis-panel"),results=$("#analysis-results");panel.classList.remove("hidden");$("#analysis-score").textContent=score+"/100";$("#analysis-summary").textContent=issues.length+" bulgu · "+issues.filter(x=>x.severity==="error").length+" hata · "+issues.filter(x=>x.severity==="warning").length+" uyarı · "+issues.filter(x=>x.severity==="info").length+" öneri";
+ const labels={error:"Hata",warning:"Uyarı",info:"Öneri",success:"Başarılı"};
+ results.innerHTML=issues.map(x=>'<article class="analysis-issue severity-'+x.severity+'"><div class="analysis-issue-top"><span class="analysis-severity">'+labels[x.severity]+'</span><span class="analysis-category">'+x.category+(x.line?" · Satır "+x.line:"")+'</span></div><strong>'+escapeBuilder(x.title)+'</strong><p>'+escapeBuilder(x.detail)+'</p></article>').join("");
+ panel.scrollIntoView({behavior:"smooth",block:"nearest"});showToast("Kod analizi tamamlandı: "+score+"/100");return {score,issues};
+}
+document.addEventListener("click",e=>{if(e.target.id==="studio-analyze")analyzeProject()});
+
