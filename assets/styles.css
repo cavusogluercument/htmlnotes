@@ -90,3 +90,5 @@ body.light-mode .completion-option{color:#26334b}body.light-mode .completion-opt
 
 .syntax-color{display:inline-flex;align-items:center;gap:4px;border-radius:3px}
 .syntax-color-swatch{display:inline-block;width:.78em;height:.78em;flex:0 0 .78em;border:1px solid currentColor;border-radius:3px;background:var(--color-swatch);vertical-align:middle}
+
+.html-tag-match-status{font-size:11px;color:var(--accent);white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){.html-tag-match-status{display:none}}
