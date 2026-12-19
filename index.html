@@ -21,6 +21,7 @@
         <button class="nav-item active" data-view="learn"><span>▦</span> Öğrenme yolu</button>
         <button class="nav-item" data-view="playground"><span>⌘</span> Kod laboratuvarı</button>
         <button class="nav-item" data-view="quiz"><span>✳</span> Bilgi kontrolü</button>
+        <button class="nav-item" data-view="arcade"><span>⚡</span> HTML Arcade</button>
       </nav>
       <div class="side-label course-label">KONU BAŞLIKLARI</div>
       <div id="topic-nav" class="topic-nav"></div>
@@ -44,6 +45,11 @@
       <section class="page-content hidden" id="view-quiz">
         <div class="page-title"><div class="eyebrow">KENDİNİ DENE</div><h1>Bilgi kontrolü</h1><p>HTML bilgisini kısa sorularla pekiştir.</p></div>
         <div class="quiz-card" id="quiz-card"></div>
+      </section>
+      <section class="page-content hidden" id="view-arcade">
+        <div class="page-title"><div class="eyebrow">OYNA · ÖĞREN · USTALAŞ</div><h1>HTML Arcade</h1><p>Etiketleri eşleştir, hataları yakala ve bölüm sonu sınavını geç.</p></div>
+        <div class="arcade-tabs"><button class="filter-chip selected" data-game="match">Etiket eşleştirme</button><button class="filter-chip" data-game="bug">Hata avcısı</button><button class="filter-chip" data-game="boss">Boss sınavı</button></div>
+        <div id="arcade-stage" class="arcade-stage"></div>
       </section>
       <footer class="footer"><span>© 2026 HTML Notes</span><span>Merak et. Üret. Geliştir.</span><a href="https://github.com/cavusogluercument/htmlnotes" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
     </main>
