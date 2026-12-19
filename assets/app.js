@@ -199,7 +199,7 @@ async function importProjectZip(file){
   else if(method===8){if(typeof DecompressionStream==="undefined")throw new Error("Bu tarayıcı DEFLATE ZIP açmayı desteklemiyor.");const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));data=new Uint8Array(await new Response(stream).arrayBuffer())}
   else throw new Error("Desteklenmeyen ZIP sıkıştırma yöntemi: "+method);
   if(data.length!==size)throw new Error("ZIP dosya boyutu doğrulanamadı: "+path);
-  const content=decoder.decode(data);if(path==="index.html"||path==="styles.css"||path==="script.js")continue;imported[path]=content;
+  const content=decoder.decode(data);if(/^(index\.html|styles\.css|script\.js)$/i.test(path))continue;imported[path]=content;
   const parts=path.split("/");for(let k=1;k<parts.length;k++)folders.add(parts.slice(0,k).join("/"));
  }
  const htmlPath=Object.keys(imported).find(path=>/^index\.html$/i.test(path));
