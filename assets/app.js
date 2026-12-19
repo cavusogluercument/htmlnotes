@@ -186,9 +186,9 @@ async function importProjectZip(file){
  let cursor=centralOffset,total=0;
  for(let n=0;n<entries;n++){
   if(read32(cursor)!==0x02014b50)throw new Error("ZIP dosya dizini okunamadı.");
-  const method=read16(cursor+10),compressedSize=read32(cursor+20),size=read32(cursor+24),nameLength=read16(cursor+28),extraLength=read16(cursor+30),commentLength=read16(cursor+32),localOffset=read32(cursor+42);
+  const flags=read16(cursor+8),method=read16(cursor+10),expectedCrc=read32(cursor+16),compressedSize=read32(cursor+20),size=read32(cursor+24),nameLength=read16(cursor+28),extraLength=read16(cursor+30),commentLength=read16(cursor+32),localOffset=read32(cursor+42);
   const path=decoder.decode(bytes.slice(cursor+46,cursor+46+nameLength));cursor+=46+nameLength+extraLength+commentLength;
-  if(path.endsWith("/")){folders.add(path.replace(/\/$/,""));continue}
+  if(flags&1)throw new Error("Şifreli ZIP dosyaları desteklenmiyor.");if(size===0xffffffff||compressedSize===0xffffffff||localOffset===0xffffffff)throw new Error("ZIP64 arşivleri şu anda desteklenmiyor.");if(path.endsWith("/")){folders.add(path.replace(/\/$/,""));continue}
   if(path.startsWith("/")||path.includes("\\")||path.split("/").some(part=>!part||part==="."||part===".."))continue;
   if(!/\.(html|css|js)$/i.test(path))continue;
   if(size>5*1024*1024||(total+=size)>20*1024*1024)throw new Error("Aktarılacak metin dosyaları 20 MB sınırını aşıyor.");
@@ -198,7 +198,7 @@ async function importProjectZip(file){
   if(method===0)data=compressed;
   else if(method===8){if(typeof DecompressionStream==="undefined")throw new Error("Bu tarayıcı DEFLATE ZIP açmayı desteklemiyor.");const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));data=new Uint8Array(await new Response(stream).arrayBuffer())}
   else throw new Error("Desteklenmeyen ZIP sıkıştırma yöntemi: "+method);
-  if(data.length!==size)throw new Error("ZIP dosya boyutu doğrulanamadı: "+path);
+  if(data.length!==size||crc32(data)!==expectedCrc)throw new Error("ZIP dosya doğrulaması başarısız: "+path);
   const content=decoder.decode(data);if(/^(index\.html|styles\.css|script\.js)$/i.test(path))continue;imported[path]=content;
   const parts=path.split("/");for(let k=1;k<parts.length;k++)folders.add(parts.slice(0,k).join("/"));
  }
