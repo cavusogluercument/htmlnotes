@@ -23,6 +23,7 @@
         <button class="nav-item" data-view="quiz"><span>✳</span> Bilgi kontrolü</button>
         <button class="nav-item" data-view="arcade"><span>⚡</span> HTML Arcade</button>
         <button class="nav-item" data-view="reference"><span>⌕</span> HTML Ansiklopedisi</button>
+        <button class="nav-item" data-view="builder"><span>▧</span> Website Builder</button>
       </nav>
       <div class="side-label course-label">KONU BAŞLIKLARI</div>
       <div id="topic-nav" class="topic-nav"></div>
@@ -56,6 +57,11 @@
         <div class="page-title"><div class="eyebrow">HIZLI BAŞVURU</div><h1>HTML Ansiklopedisi</h1><p>Etiketleri ara, ne işe yaradıklarını öğren ve örnek kodu laboratuvara aktar.</p></div>
         <div class="reference-toolbar"><input id="reference-search" type="search" placeholder="Etiket veya açıklama ara..." aria-label="HTML etiketi ara"><select id="reference-category" aria-label="Kategori filtrele"><option value="all">Tüm kategoriler</option><option value="Belge">Belge yapısı</option><option value="Metin">Metin</option><option value="Medya">Bağlantı ve medya</option><option value="Liste">Listeler</option><option value="Form">Formlar</option><option value="Semantik">Semantik</option><option value="Tablo">Tablolar</option></select></div>
         <div class="reference-count" id="reference-count"></div><div id="reference-grid" class="reference-grid"></div>
+      </section>
+      <section class="page-content hidden" id="view-builder">
+        <div class="page-title"><div class="eyebrow">GÖRSEL WEB TASARIMI</div><h1>Website Builder</h1><p>Bileşenleri ekle, sırala, metinlerini düzenle ve HTML sayfanı dışa aktar.</p></div>
+        <div class="builder-toolbar"><div class="builder-view-switch"><button class="filter-chip selected" data-builder-width="desktop">Masaüstü</button><button class="filter-chip" data-builder-width="tablet">Tablet</button><button class="filter-chip" data-builder-width="mobile">Mobil</button></div><div class="studio-actions"><button class="secondary-button" id="builder-save">Taslağı kaydet</button><button class="secondary-button" id="builder-clear">Temizle</button><button class="primary-button" id="builder-export">HTML dışa aktar</button></div></div>
+        <div class="builder-layout"><aside class="builder-palette"><h3>Bileşen ekle</h3><button class="builder-add" data-builder-add="hero">＋ Hero başlık</button><button class="builder-add" data-builder-add="heading">＋ Başlık</button><button class="builder-add" data-builder-add="text">＋ Paragraf</button><button class="builder-add" data-builder-add="button">＋ Buton</button><button class="builder-add" data-builder-add="card">＋ Bilgi kartı</button><button class="builder-add" data-builder-add="image">＋ Görsel alanı</button><button class="builder-add" data-builder-add="footer">＋ Alt bilgi</button><div class="builder-hint">Bileşenleri sürükleyerek sıralayabilir veya seçip yukarı/aşağı taşıyabilirsin.</div></aside><div class="builder-workspace"><div class="builder-canvas-wrap"><div id="builder-canvas" class="builder-canvas" aria-label="Web sitesi tasarım alanı"></div></div><aside class="builder-inspector"><h3>Bileşen ayarları</h3><div id="builder-inspector-content" class="builder-inspector-content">Düzenlemek için bir bileşen seç.</div></aside></div></div>
       </section>
       <footer class="footer"><span>© 2026 HTML Notes</span><span>Merak et. Üret. Geliştir.</span><a href="https://github.com/cavusogluercument/htmlnotes" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
     </main>
