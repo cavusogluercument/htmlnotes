@@ -157,3 +157,21 @@ body.light-mode .debugger-line{color:#26344b}
 .runtime-empty{margin:4px 0;color:var(--muted,#91a0b8);font-size:11px}
 body.light-mode .runtime-console-panel{background:#f5f7fc}
 @media(max-width:600px){.runtime-event{grid-template-columns:48px minmax(0,1fr)}.runtime-event time{grid-column:2}}
+
+/* JavaScript Variable Inspector */
+.variable-inspector-panel{border-top:1px solid var(--border,#26344b);background:var(--panel,#111b2d);padding:12px;display:grid;gap:10px}
+.variable-inspector-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.variable-inspector-heading>div{display:grid;gap:3px}.variable-inspector-heading strong{font-size:12px}.variable-inspector-heading span{font-size:10px;color:var(--muted,#91a0b8)}
+.variable-inspector-table-wrap{overflow:auto;max-height:280px;border:1px solid var(--border,#26344b);border-radius:8px}
+.variable-inspector-table{width:100%;border-collapse:collapse;font-size:11px;text-align:left}
+.variable-inspector-table th{position:sticky;top:0;background:#172238;color:#aebbd0;padding:8px;font-size:10px}
+.variable-inspector-table td{padding:8px;border-top:1px solid var(--border,#26344b);vertical-align:top;overflow-wrap:anywhere;max-width:360px}
+.variable-inspector-table td:first-child{font:600 11px ui-monospace,monospace;color:#a99bff}
+.variable-inspector-table td:nth-child(2){color:#83c7bd;font:10px ui-monospace,monospace}
+.variable-inspector-table td:nth-child(3){font:11px ui-monospace,monospace;white-space:pre-wrap}
+.variable-inspector-table td:nth-child(4){font:10px ui-monospace,monospace;color:var(--muted,#91a0b8)}
+.variable-empty{color:var(--muted,#91a0b8);text-align:center;padding:18px!important}
+.variable-inspector-note{margin:0;color:var(--muted,#91a0b8);font-size:10px;line-height:1.5}
+body.light-mode .variable-inspector-panel{background:#f5f7fc}
+body.light-mode .variable-inspector-table th{background:#e9eef8;color:#35435b}
+@media(max-width:600px){.variable-inspector-heading{align-items:flex-start;flex-direction:column}.variable-inspector-table td{max-width:170px}}
