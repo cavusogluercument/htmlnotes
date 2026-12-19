@@ -92,10 +92,27 @@ document.addEventListener("click",e=>{const option=e.target.closest("[data-compl
 document.addEventListener("keydown",e=>{const lang={"code-editor":"html","css-editor":"css","js-editor":"js"}[e.target.id];if(!lang)return;const menu=document.querySelector('[data-completion-menu="'+lang+'"]');if(!menu||menu.classList.contains("hidden"))return;if(e.key==="ArrowDown"){e.preventDefault();moveCompletion(lang,1)}else if(e.key==="ArrowUp"){e.preventDefault();moveCompletion(lang,-1)}else if(e.key==="Tab"||e.key==="Enter"){if(acceptCompletion(lang,Number(menu.dataset.activeIndex||0)))e.preventDefault()}else if(e.key==="Escape")closeCompletions(lang)});
 
 
+
+function updateHtmlTagMatchStatus(editor){
+ const status=$("#html-tag-match-status");if(!status)return;
+ if(editor.id!=="code-editor"){status.textContent="";return}
+ const value=editor.value,caret=editor.selectionStart;
+ const tags=[...value.matchAll(/<\/?([a-zA-Z][\w:-]*)\b[^<>]*>/g)];
+ let current=tags.find(x=>caret>=x.index&&caret<=x.index+x[0].length);
+ if(!current)current=tags.find(x=>x.index+x[0].length===caret)||tags.find(x=>x.index===caret);
+ if(!current){status.textContent="";return}
+ const name=current[1].toLowerCase(),closing=current[0].startsWith("</"),selfClosing=/\/\s*>$/.test(current[0]),voids=/^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
+ if(selfClosing||voids.test(name)){status.textContent="Etiket: "+name+" · tekil";return}
+ let depth=0,match=null;
+ if(closing){for(let i=tags.indexOf(current)-1;i>=0;i--){const t=tags[i];if(t[1].toLowerCase()!==name)continue;if(t[0].startsWith("</"))depth++;else if(depth)depth--;else{match=t;break}}}
+ else{for(let i=tags.indexOf(current)+1;i<tags.length;i++){const t=tags[i];if(t[1].toLowerCase()!==name)continue;if(t[0].startsWith("</")){if(depth===0){match=t;break}depth--}else if(!/\/\s*>$/.test(t[0]))depth++}}
+ status.textContent=match?"Eşleşti: <"+name+"> ↔ </"+name+">":"Eşleşme yok: "+name;
+}
+
 function updateEditorCursorStatus(editor){
  const status=$("#editor-cursor-status");if(!status||!editor)return;
  const before=editor.value.slice(0,editor.selectionStart),lines=before.split("\n");
- status.textContent="Satır "+lines.length+", Sütun "+(lines[lines.length-1].length+1);
+ status.textContent="Satır "+lines.length+", Sütun "+(lines[lines.length-1].length+1);updateHtmlTagMatchStatus(editor);
 }
 function isVoidHtmlTag(tag){return new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]).has(tag.toLowerCase())}
 function handleEditorKeydown(e){
@@ -192,7 +209,49 @@ function renderSnippetPicker(){const picker=$("#snippet-picker");if(!picker)retu
 function insertEditorSnippet(){const picker=$("#snippet-picker"),snippet=editorSnippets.find(x=>x.id===picker.value);if(!snippet){showToast("Önce bir kod parçacığı seç.");return}if(snippet.lang!==activeEditor){showToast("Bu parçacık "+snippet.lang.toUpperCase()+" editörü için. Önce ilgili sekmeyi aç.");return}const editor=activeEditorElement(),start=editor.selectionStart,end=editor.selectionEnd,before=editor.value.slice(0,start),after=editor.value.slice(end),prefix=before&& !before.endsWith("\n")?"\n":"",suffix=after&& !after.startsWith("\n")?"\n":"";editor.setRangeText(prefix+snippet.code+suffix,start,end,"end");editor.focus();showToast("Kod parçacığı eklendi: "+snippet.label)}
 function formatHtmlSource(source){const tokens=source.match(/<!--[\s\S]*?-->|<![^>]*>|<\/?[a-zA-Z][^>]*>|[^<]+/g)||[];const voids=new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]);const raw=new Set(["script","style","pre","textarea"]);let depth=0,rawTag=null;const out=[];for(const token of tokens){const trimmed=token.trim();if(!trimmed)continue;if(rawTag){out.push("  ".repeat(depth)+trimmed);if(new RegExp("</"+rawTag+"\\s*>","i").test(trimmed))rawTag=null;continue}if(/^<\//.test(trimmed)){depth=Math.max(0,depth-1);out.push("  ".repeat(depth)+trimmed);continue}out.push("  ".repeat(depth)+trimmed);const open=trimmed.match(/^<([a-zA-Z][\w:-]*)\b[^>]*>$/);if(open&&!/^<!/.test(trimmed)&&!trimmed.endsWith("/>")&&!voids.has(open[1].toLowerCase())){const tag=open[1].toLowerCase();if(!raw.has(tag))depth++;else rawTag=tag}}return out.join("\n")}
 function formatCssSource(source){let out="",depth=0,line="";const flush=(forceSemicolon=false)=>{let v=line.trim();if(v&&forceSemicolon&&!/[;{}]$/.test(v))v+=";";if(v)out+="  ".repeat(depth)+v+"\n";line=""};for(const ch of source){if(ch==="{"){const selector=line.trim();line="";out+="  ".repeat(depth)+(selector?selector+" ":"")+"{\n";depth++;}else if(ch==="}"){flush(true);depth=Math.max(0,depth-1);out+="  ".repeat(depth)+"}\n";}else if(ch===";"){line+=";";flush()}else if(ch==="\n"){flush()}else line+=ch}flush();return out.trimEnd()}
-function formatActiveEditor(){const editor=activeEditorElement(),original=editor.value;if(!original.trim()){showToast("Editör boş.");return}if(activeEditor==="html")editor.value=formatHtmlSource(original);else if(activeEditor==="css")editor.value=formatCssSource(original);else{showToast("JavaScript için güvenli AST tabanlı biçimlendirici henüz eklenmedi.");return}editor.focus();showToast(activeEditor.toUpperCase()+" kodu biçimlendirildi.")}
+
+function formatJavaScriptSource(source){
+ if(/\/(?![/*])/.test(source)&&/\/[^\n]*[gimsuy]*\s*[;),}]/.test(source))return {ok:false,reason:"Regex ifadeleri algılandı. Kaynak güvenle biçimlendirilemedi; içerik değiştirilmedi."};
+ if(new RegExp("\x60[^\x60]*\\$\\{").test(source))return {ok:false,reason:"Template literal interpolasyonu algılandı. Güvenli biçimlendirme için bu kodu değiştirmedim."};
+ const tokens=[];let i=0;
+ while(i<source.length){
+  const ch=source[i];
+  if(/\s/.test(ch)){i++;continue}
+  if(ch==="/"&&source[i+1]==="/"){let j=i+2;while(j<source.length&&source[j]!=="\n")j++;tokens.push({v:source.slice(i,j),type:"comment"});i=j;continue}
+  if(ch==="/"&&source[i+1]==="*"){let j=source.indexOf("*/",i+2);if(j<0)return {ok:false,reason:"Kapanmamış yorum bulundu; kod değiştirilmedi."};tokens.push({v:source.slice(i,j+2),type:"comment"});i=j+2;continue}
+  if(ch==="'"||ch==='"'||ch==="\x60"){const quote=ch;let j=i+1,closed=false;while(j<source.length){if(source[j]==="\\"){j+=2;continue}if(source[j]===quote){j++;closed=true;break}j++}if(!closed)return {ok:false,reason:"Kapanmamış metin ifadesi bulundu; kod değiştirilmedi."};tokens.push({v:source.slice(i,j),type:"literal"});i=j;continue}
+  if(/[A-Za-z_$0-9]/.test(ch)){let j=i+1;while(j<source.length&&/[A-Za-z0-9_$\.]/.test(source[j]))j++;tokens.push({v:source.slice(i,j),type:"word"});i=j;continue}
+  const op=["===","!==",">>>","**=","=>","==","!=","<=",">=","++","--","&&","||","??","?.","+=","-=","*=","/=","%=","**","<<",">>"].find(x=>source.startsWith(x,i));
+  if(op){tokens.push({v:op,type:"op"});i+=op.length;continue}
+  tokens.push({v:ch,type:"punct"});i++;
+ }
+ let out="",depth=0,paren=0,bracket=0,lineStart=true,prev="";
+ const indent=()=>{if(lineStart){out+="  ".repeat(Math.max(0,depth));lineStart=false}};
+ const trim=()=>{out=out.replace(/[ \t]+$/,"")};
+ const newline=()=>{trim();if(out&&!out.endsWith("\n"))out+="\n";lineStart=true};
+ const write=(v,space=false)=>{indent();if(space&&out&&!/[ \n\t]$/.test(out))out+=" ";out+=v};
+ for(let n=0;n<tokens.length;n++){
+  const t=tokens[n],v=t.v,next=tokens[n+1]?.v||"";
+  if(t.type==="comment"){if(v.startsWith("//")){write(v,true);newline()}else{write(v,true);if(v.includes("\n"))newline()}prev=v;continue}
+  if(v==="("){write(v,["if","for","while","switch","catch","with"].includes(prev));paren++}
+  else if(v===")"){trim();write(v);paren=Math.max(0,paren-1)}
+  else if(v==="["){write(v);bracket++}
+  else if(v==="]"){trim();write(v);bracket=Math.max(0,bracket-1)}
+  else if(v==="{"){write(v,true);depth++;newline()}
+  else if(v==="}"){depth=Math.max(0,depth-1);if(!lineStart)newline();write(v);if(next==="else"||next==="catch"||next==="finally")out+=" ";else if(next!==";"&&next!==")"&&next!==","&&next!=="]"&&next!==".")newline()}
+  else if(v===";"){trim();write(v);if(paren===0)newline();else out+=" "}
+  else if(v===","){trim();write(v);out+=" "}
+  else if(v===":"){trim();write(v);out+=" "}
+  else if(v==="."||v==="?."){trim();write(v)}
+  else if(["=","+","-","*","/","%","===","==","!==","!=","<",">","<=",">=","&&","||","??","=>","+=","-=","*=","/=","**"].includes(v)){trim();write(v,true);out+=" "}
+  else if(v==="++"||v==="--"){trim();write(v)}
+  else{const needsSpace=!!prev&&((tokens[n-1]?.type==="word"||tokens[n-1]?.type==="literal")&&(t.type==="word"||t.type==="literal"));write(v,needsSpace)}
+  prev=v;
+ }
+ trim();return {ok:true,code:out.trim()+"\n"};
+}
+
+function formatActiveEditor(){const editor=activeEditorElement(),original=editor.value;if(!original.trim()){showToast("Editör boş.");return}if(activeEditor==="html")editor.value=formatHtmlSource(original);else if(activeEditor==="css")editor.value=formatCssSource(original);else{const result=formatJavaScriptSource(original);if(!result.ok){showToast(result.reason);return}editor.value=result.code}editor.dispatchEvent(new Event("input",{bubbles:true}));editor.focus();showToast(activeEditor.toUpperCase()+" kodu biçimlendirildi.")}
 function setActiveEditor(name){activeEditor=name;renderSnippetPicker();document.querySelectorAll("[data-syntax-editor]").forEach(w=>w.classList.toggle("hidden",w.dataset.syntaxEditor!==name));["html","css","js"].forEach(lang=>{if(lang!==name)closeCompletions(lang)});document.querySelectorAll("[data-editor-tab]").forEach(b=>b.classList.toggle("active",b.dataset.editorTab===name));["html","css","js"].forEach(k=>$("#"+(k==="html"?"code-editor":k+"-editor")).classList.toggle("hidden",k!==name));$("#active-filename").textContent={html:"index.html",css:"styles.css",js:"script.js"}[name];$("#active-language").textContent=name.toUpperCase()}
 renderSnippetPicker();
 refreshAllHighlights();refreshLineNumbers();
