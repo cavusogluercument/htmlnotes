@@ -17,6 +17,7 @@ HTML öğrenmek isteyenler için Türkçe, interaktif ve uygulama odaklı öğre
 - **HTML Ansiklopedisi:** Aranabilir 26 etiket/element referansı, kategori filtreleri ve örnek kodu tek tıkla laboratuvara aktarma.
 - **Website Builder:** Hero, başlık, paragraf, buton, kart, görsel ve footer bileşenleriyle görsel sayfa oluşturma; sıralama, metin düzenleme, yerel taslak ve HTML dışa aktarma.
 - **Görsel tasarım kontrolleri:** Vurgu/arka plan rengi, yazı tipi ve içerik genişliği ayarları; bileşen çoğaltma ve tema ayarlarını taslakla saklama.
+- **Hazır şablon galerisi:** SaaS, e-ticaret, portfolio, blog ve ajans başlangıç şablonları; tek tıkla düzenlenebilir bileşen ve tema yükleme.
 - **Responsive arayüz:** Masaüstü, tablet ve mobil ekranlarla uyumlu.
 - **Sıfır bağımlılık:** Vanilla HTML, CSS ve JavaScript.
 
