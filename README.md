@@ -139,3 +139,8 @@ The code analyzer now attempts to identify the line and column for common JavaSc
 ### Code structure navigator
 
 The editor includes a lightweight outline panel for HTML headings and landmark elements, CSS selectors and media queries, and JavaScript functions, arrow-function declarations and classes. Selecting an item switches to its file, moves the caret to the matching line, and scrolls the editor. This is a source-preserving navigation aid, not true code folding; the textarea editor keeps the original source and line positions intact.
+
+
+## Monaco Editor Lab (experimental)
+
+Open `monaco-lab.html` for a separate Monaco-powered workspace with native code folding, syntax-aware editing, minimap, formatting, HTML/CSS/JavaScript tabs, browser preview, and local draft persistence. The original Code Studio remains unchanged. Monaco is loaded from the jsDelivr CDN, so an internet connection is required. This experimental workspace is not yet connected to the original multi-file project storage.
