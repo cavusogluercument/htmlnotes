@@ -10,6 +10,7 @@ HTML öğrenmek isteyenler için Türkçe, interaktif ve uygulama odaklı öğre
 - **Ders arama ve filtreleme:** Konuya ve seviyeye göre dersleri keşfet.
 - **İlerleme takibi:** Tamamlanan dersler tarayıcının localStorage alanında saklanır.
 - **Kod laboratuvarı / Code Studio:** Ayrı HTML, CSS ve JavaScript editörleri; canlı önizleme, tarayıcıda taslak saklama ve tek dosyalı HTML dışa aktarma.
+- **Project Workspace:** Birden fazla projeyi oluşturma, seçme, çoğaltma ve silme; proje dosyalarını tarayıcıda saklama ve HTML/CSS/JS/README içeren ZIP paketi indirme.
 - **Bilgi kontrolü:** Çoktan seçmeli sorular ve anında geri bildirim.
 - **Oyunlaştırma:** XP, seviye ilerlemesi, ders tamamlama ödülleri ve başarı rozetleri.
 - **Kodlama görevleri:** Her modül için başlangıç kodu, gereksinim kontrolü ve sandbox önizlemesi.
