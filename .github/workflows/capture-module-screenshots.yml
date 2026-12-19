@@ -13,7 +13,7 @@ permissions:
   contents: write
 concurrency:
   group: module-screenshots
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   capture:
     runs-on: ubuntu-24.04
