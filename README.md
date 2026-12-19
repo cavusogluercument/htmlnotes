@@ -117,3 +117,8 @@ Use the **ZIP ↑** action in the project explorer to import a ZIP archive. The 
 - Pressing Enter inside an indented block continues indentation and adds a closing-line indentation when appropriate.
 - Tab inserts two spaces or indents selected lines. `Ctrl/Cmd + S` saves a manual version checkpoint; `Ctrl/Cmd + Enter` runs the preview.
 - The editor status displays the current line and column.
+
+
+### CSS color previews
+
+The CSS editor highlights common color literals (hex, rgb/rgba, hsl/hsla and common named colors) with a small inline swatch. The preview is visual only; the original CSS text is unchanged.
