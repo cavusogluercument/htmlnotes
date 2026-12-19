@@ -122,3 +122,10 @@ Use the **ZIP ↑** action in the project explorer to import a ZIP archive. The 
 ### CSS color previews
 
 The CSS editor highlights common color literals (hex, rgb/rgba, hsl/hsla and common named colors) with a small inline swatch. The preview is visual only; the original CSS text is unchanged.
+
+
+### JavaScript formatting and HTML tag matching
+
+- The **Biçimlendir** action now formats JavaScript indentation and common statement spacing without changing string/comment contents.
+- For safety, the formatter declines regular-expression literals and template literals with interpolation rather than risk rewriting ambiguous syntax.
+- While the caret is inside an HTML tag, the editor status reports its matching opening/closing tag when found; void and self-closing tags are identified separately.
