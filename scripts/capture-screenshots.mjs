@@ -1,0 +1,36 @@
+import { chromium } from "playwright";
+import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+const root=process.cwd(),output=path.join(root,"screenshots"),port=4173;
+const mime={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".svg":"image/svg+xml",".png":"image/png"};
+await fs.mkdir(output,{recursive:true});
+const server=http.createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname),target=path.resolve(root,"."+pathname);if(!target.startsWith(root+path.sep)&&target!==root){res.writeHead(403).end("Forbidden");return}const stat=await fs.stat(target),file=stat.isDirectory()?path.join(target,"index.html"):target,body=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","cache-control":"no-store"});res.end(body)}catch{res.writeHead(404).end("Not found")}});
+await new Promise(resolve=>server.listen(port,"127.0.0.1",resolve));
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]}),page=await browser.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:1});
+page.setDefaultTimeout(15000);
+const captures=[],failures=[];
+async function snap(name,title){await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(450);const file=name+".png";await page.screenshot({path:path.join(output,file),fullPage:true,animations:"disabled"});captures.push({file,title});console.log("Captured "+file)}
+async function openView(view){await page.locator('[data-view="'+view+'"]').first().click();await page.waitForTimeout(600)}
+try{
+ await page.goto("http://127.0.0.1:"+port+"/index.html",{waitUntil:"domcontentloaded"});await page.waitForSelector(".sidebar");await page.waitForTimeout(1600);
+ await openView("learn");await snap("01-learning-path","Öğrenme yolu");
+ await openView("dashboard");await snap("02-project-dashboard","Projelerim");
+ await openView("playground");await snap("03-code-laboratory","Kod laboratuvarı");
+ const run=page.locator("#run-code");if(await run.count())await run.click();
+ const browserTest=page.locator("#browser-test");if(await browserTest.count()){await browserTest.click();await page.waitForTimeout(800);await snap("04-browser-test-report","Tarayıcı test raporu")}
+ const analyze=page.locator("#studio-analyze");if(await analyze.count()){await analyze.click();await page.waitForTimeout(450);await snap("05-code-quality-analysis","Kod kalite analizi")}
+ const test=page.locator("#studio-test");if(await test.count()){await test.click();await page.waitForTimeout(600);await snap("06-testing-center","Testing Center")}
+ const toggle=page.locator("#monaco-main-toggle");if(await toggle.count()){await toggle.click();try{await page.waitForSelector("#monaco-main-editor .monaco-editor",{timeout:45000});await page.waitForTimeout(1400);await snap("07-monaco-code-editor","Monaco gelişmiş kod editörü");const problems=page.locator("#problems-toggle");if(await problems.count()){await problems.click();await snap("08-monaco-problems","Problems paneli")}}catch(error){failures.push("Monaco loading: "+error.message);await snap("07-monaco-load-status","Monaco yükleme durumu")}const pressed=await toggle.getAttribute("aria-pressed");if(pressed==="true")await toggle.click()}
+ await openView("quiz");await snap("09-knowledge-check","Bilgi kontrolü");
+ await openView("arcade");await snap("10-html-arcade-match","HTML Arcade — eşleştirme");
+ for(const game of ["bug","boss"]){const tab=page.locator('[data-game="'+game+'"]');if(await tab.count()){await tab.click();await snap("11-html-arcade-"+game,game==="bug"?"HTML Arcade — hata avcısı":"HTML Arcade — boss sınavı")}}
+ await openView("reference");await snap("12-html-encyclopedia","HTML Ansiklopedisi");
+ await openView("builder");await snap("13-website-builder","Website Builder");
+ const cards=captures.map(item=>'<article class="card"><a href="'+item.file+'"><img loading="lazy" src="'+item.file+'" alt="'+item.title+'"><h2>'+item.title+'</h2></a></article>').join("");
+ const gallery='<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTML Notes — Modül Ekran Görüntüleri</title><style>body{margin:0;padding:32px;background:#0b1020;color:#e8eef9;font:15px system-ui,sans-serif}h1{margin:0 0 8px}p{color:#9aa9c1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:28px}.card{overflow:hidden;border:1px solid #27344b;border-radius:12px;background:#111a2b}.card img{display:block;width:100%;height:auto}.card h2{font-size:15px;padding:0 14px 14px;margin:12px 0 0}.card a{color:inherit;text-decoration:none}.top a{color:#b4a7ff}</style></head><body><h1>HTML Notes — Modül Ekran Görüntüleri</h1><p>Bu görseller GitHub Actions tarafından gerçek Chromium tarayıcısında uygulamanın kendisinden otomatik olarak alınmıştır.</p><p class="top"><a href="../index.html">← HTML Notes ana sayfasına dön</a></p><main class="grid">'+cards+'</main></body></html>';
+ await fs.writeFile(path.join(output,"index.html"),gallery,"utf8");
+ await fs.writeFile(path.join(output,"capture-report.json"),JSON.stringify({capturedAt:new Date().toISOString(),viewport:{width:1600,height:1000},captures,failures},null,2),"utf8");
+ await fs.writeFile(path.join(output,"README.md"),"# HTML Notes — Module Screenshots\n\nScreenshots are captured from the real application in Chromium by the GitHub Actions workflow.\n\nOpen index.html for the visual gallery. Images are regenerated when app HTML, lesson pages or assets change.\n","utf8");
+ console.log("Captured "+captures.length+" screens.");if(captures.length<10)throw new Error("Screenshot coverage incomplete: "+captures.length);if(failures.length)console.warn(failures.join("\n"));
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
