@@ -161,6 +161,52 @@ function highlightTokens(source,language){
  }
  output+=escapeSyntax(source.slice(last));return output+"\n";
 }
+
+function collectCodeOutline(language,source){
+ const lines=source.split("\n"),items=[];
+ const add=(kind,label,line)=>items.push({kind,label,line});
+ lines.forEach((raw,index)=>{
+  const line=raw.trim();if(!line)return;
+  if(language==="html"){
+   const heading=line.match(/<h([1-6])\b[^>]*>(.*?)<\/h\1>/i);
+   if(heading)add("Başlık H"+heading[1],heading[2].replace(/<[^>]*>/g,"").trim()||"Başlık",index+1);
+   else {const landmark=line.match(/<(main|header|footer|nav|section|article|form|aside)\b[^>]*>/i);if(landmark)add("HTML",landmark[1],index+1)}
+  }else if(language==="css"){
+   const selector=line.match(/^([^@/][^{]*?)\s*\{\s*$/);
+   if(selector)add("CSS",selector[1].trim(),index+1);
+   else if(/^@media\b/i.test(line))add("Media",line.replace(/\s*\{$/,""),index+1);
+  }else{
+   const fn=line.match(/^(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/)||line.match(/^(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/)||line.match(/^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)\b/);
+   if(fn)add("JavaScript",fn[1],index+1);
+  }
+ });
+ return items;
+}
+function renderCodeOutline(){
+ const panel=$("#code-outline-panel"),list=$("#code-outline-items"),count=$("#code-outline-count");
+ if(!panel||!list||!count)return;
+ const language=activeEditor,editor=editorForLanguage(language),items=collectCodeOutline(language,editor?.value||"");
+ count.textContent=items.length+" öğe";
+ list.innerHTML=items.length?items.map(item=>'<button type="button" class="code-outline-item" data-outline-line="'+item.line+'" data-outline-language="'+language+'"><span class="code-outline-kind">'+escapeBuilder(item.kind)+'</span><span class="code-outline-label">'+escapeBuilder(item.label)+'</span><span class="code-outline-line">'+item.line+'</span></button>').join(""):'<p class="code-outline-empty">Bu dosyada listelenecek bir yapı bulunamadı.</p>';
+}
+document.addEventListener("click",e=>{
+ if(e.target.closest("#code-outline-toggle")){
+  const panel=$("#code-outline-panel"),button=$("#code-outline-toggle"),opening=panel.classList.contains("hidden");
+  panel.classList.toggle("hidden",!opening);button.setAttribute("aria-expanded",String(opening));
+  if(opening)renderCodeOutline();
+  return;
+ }
+ const item=e.target.closest("[data-outline-line]");if(!item)return;
+ const language=item.dataset.outlineLanguage,line=Math.max(1,Number(item.dataset.outlineLine)||1),editor=editorForLanguage(language);
+ setActiveEditor(language);editor.focus();
+ const lines=editor.value.split("\n"),position=lines.slice(0,line-1).reduce((n,value)=>n+value.length+1,0);
+ editor.setSelectionRange(position,position);editor.scrollTop=Math.max(0,(line-2)*parseFloat(getComputedStyle(editor).lineHeight||"20"));
+ syncHighlightScroll(editor);updateEditorCursorStatus(editor);
+});
+document.addEventListener("input",e=>{
+ if(["code-editor","css-editor","js-editor"].includes(e.target.id)&&!$("#code-outline-panel")?.classList.contains("hidden"))renderCodeOutline();
+});
+
 function updateSyntaxHighlight(language){const editor=$("#"+(language==="html"?"code-editor":language+"-editor")),code=$("#highlight-"+language);if(!editor||!code)return;code.innerHTML=highlightTokens(editor.value,language);const wrap=editor.closest(".syntax-editor");if(wrap)wrap.classList.toggle("is-focused",document.activeElement===editor)}
 function refreshAllHighlights(){["html","css","js"].forEach(updateSyntaxHighlight)}
 
