@@ -139,7 +139,7 @@ function highlightTokens(source,language){
   if(language==="html"){if(groups[0])cls="syntax-tag";else if(groups[1])cls="syntax-string";else cls="syntax-url"}
   else if(language==="css"){if(groups[0])cls="syntax-comment";else if(groups[1])cls="syntax-string";else if(groups[2])cls="syntax-color";else if(groups[3])cls="syntax-selector";else if(groups[4])cls="syntax-property";else if(groups[5])cls="syntax-property";else if(groups[6])cls="syntax-number";else cls="syntax-important"}
   else{if(groups[0])cls="syntax-comment";else if(groups[1])cls="syntax-string";else if(groups[2])cls="syntax-keyword";else if(groups[3])cls="syntax-number";else cls="syntax-function"}
-  output+='<span class="'+cls+'"'+(cls==="syntax-color"?' style="--color-swatch:'+escapeSyntax(token)+'"':"")+'><span class="syntax-color-swatch" aria-hidden="true"></span>'+escapeSyntax(token)+'</span>';last=pattern.lastIndex;
+  output+='<span class="'+cls+'"'+(cls==="syntax-color"?' style="--color-swatch:'+escapeSyntax(token)+'"><span class="syntax-color-swatch" aria-hidden="true"></span>':">")+escapeSyntax(token)+'</span>';last=pattern.lastIndex;
  }
  output+=escapeSyntax(source.slice(last));return output+"\n";
 }
