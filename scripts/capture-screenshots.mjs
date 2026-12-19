@@ -5,6 +5,7 @@ import path from "node:path";
 const root=process.cwd(),output=path.join(root,"screenshots"),port=4173;
 const mime={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".svg":"image/svg+xml",".png":"image/png"};
 await fs.mkdir(output,{recursive:true});
+for(const entry of await fs.readdir(output)){if(entry.toLowerCase().endsWith(".png"))await fs.unlink(path.join(output,entry))}
 const server=http.createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname),target=path.resolve(root,"."+pathname);if(!target.startsWith(root+path.sep)&&target!==root){res.writeHead(403).end("Forbidden");return}const stat=await fs.stat(target),file=stat.isDirectory()?path.join(target,"index.html"):target,body=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","cache-control":"no-store"});res.end(body)}catch{res.writeHead(404).end("Not found")}});
 await new Promise(resolve=>server.listen(port,"127.0.0.1",resolve));
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]}),page=await browser.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:1});
