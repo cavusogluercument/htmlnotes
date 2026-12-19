@@ -101,3 +101,10 @@ Use the **ZIP ↑** action in the project explorer to import a ZIP archive. The 
 - File explorer search filters project files and folders by path.
 - Code analysis findings with line numbers provide a **Satıra git** action to focus the relevant editor location.
 - Existing HTML/CSS/JavaScript analysis and formatting actions remain available from the studio toolbar.
+
+
+### Autosave and version history
+
+- Code editor changes are automatically saved to browser `localStorage` after a short idle delay; the save status is shown in the studio toolbar.
+- **Sürüm geçmişi** stores up to 20 manual project snapshots per project. Use **Taslağı kaydet** to create a version checkpoint, then restore a selected checkpoint from the history panel.
+- Browser storage is local to the current browser/profile. Export ZIP backups regularly; clearing browser storage can remove local projects and history.
