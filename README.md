@@ -108,3 +108,12 @@ Use the **ZIP ↑** action in the project explorer to import a ZIP archive. The 
 - Code editor changes are automatically saved to browser `localStorage` after a short idle delay; the save status is shown in the studio toolbar.
 - **Sürüm geçmişi** stores up to 20 manual project snapshots per project. Use **Taslağı kaydet** to create a version checkpoint, then restore a selected checkpoint from the history panel.
 - Browser storage is local to the current browser/profile. Export ZIP backups regularly; clearing browser storage can remove local projects and history.
+
+
+### Code Studio keyboard editing
+
+- HTML automatically inserts a matching closing tag after typing `>` for non-void opening tags.
+- Parentheses, brackets, braces and quotes are paired; the caret remains between the pair.
+- Pressing Enter inside an indented block continues indentation and adds a closing-line indentation when appropriate.
+- Tab inserts two spaces or indents selected lines. `Ctrl/Cmd + S` saves a manual version checkpoint; `Ctrl/Cmd + Enter` runs the preview.
+- The editor status displays the current line and column.
