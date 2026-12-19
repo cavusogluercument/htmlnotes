@@ -659,3 +659,38 @@ function runProjectTests(){
 }
 document.addEventListener("click",e=>{if(e.target.id==="studio-test")runProjectTests()});
 
+
+
+/* Educational JavaScript line debugger: visual stepping and breakpoint markers. */
+(()=>{
+ const state={lines:[],current:0,breakpoints:new Set(),started:false};
+ const panel=document.getElementById("debugger-panel");
+ const source=document.getElementById("debugger-source");
+ const position=document.getElementById("debugger-position");
+ const count=document.getElementById("debugger-breakpoint-count");
+ if(!panel||!source)return;
+ const editor=document.getElementById("js-editor");
+ function render(){
+  source.replaceChildren();
+  if(!state.lines.length){const p=document.createElement("p");p.className="debugger-empty";p.textContent="JavaScript dosyasını açıp Başlat düğmesine bas.";source.append(p)}
+  state.lines.forEach((line,index)=>{
+   const row=document.createElement("div");row.className="debugger-line"+(state.current===index+1&&state.started?" current":"")+(state.breakpoints.has(index+1)?" has-breakpoint":"");
+   const mark=document.createElement("button");mark.type="button";mark.className="debugger-marker";mark.textContent=state.breakpoints.has(index+1)?"●":"○";mark.title="Satır "+(index+1)+" duraklama noktasını değiştir";mark.setAttribute("aria-label","Satır "+(index+1)+" duraklama noktası");
+   mark.addEventListener("click",()=>{const n=index+1;if(state.breakpoints.has(n))state.breakpoints.delete(n);else state.breakpoints.add(n);render()});
+   const number=document.createElement("span");number.className="debugger-line-number";number.textContent=String(index+1);
+   const code=document.createElement("code");code.textContent=line||" ";
+   row.append(mark,number,code);source.append(row);
+  });
+  count.textContent=state.breakpoints.size+" duraklama noktası";
+  position.textContent=state.started?(state.current>state.lines.length?"Tamamlandı":"Satır "+state.current+" / "+state.lines.length):"Hazır";
+  const active=source.querySelector(".current");if(active)active.scrollIntoView({block:"nearest"});
+ }
+ function start(){const values=getStudioValues();state.lines=(values.js||"").split("\n");state.current=state.lines.length?1:0;state.started=true;setActiveEditor("js");render();showToast(state.lines.length?"Satır izleyici hazır.":"JavaScript dosyası boş.")}
+ function step(){if(!state.started){start();return}if(state.current>=state.lines.length){position.textContent="Tamamlandı";return}const next=state.current+1;const stops=[...state.breakpoints].filter(n=>n>state.current&&n<=state.lines.length).sort((a,b)=>a-b);state.current=stops.length?stops[0]:next;render()}
+ function reset(){state.current=0;state.started=false;render()}
+ document.getElementById("debugger-toggle")?.addEventListener("click",()=>{const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);document.getElementById("debugger-toggle").setAttribute("aria-expanded",String(opening));if(opening){setActiveEditor("js");if(!state.started)start()}});
+ document.getElementById("debugger-start")?.addEventListener("click",start);
+ document.getElementById("debugger-step")?.addEventListener("click",step);
+ document.getElementById("debugger-reset")?.addEventListener("click",reset);
+ editor?.addEventListener("input",()=>{if(panel.classList.contains("hidden"))return;state.lines=(editor.value||"").split("\n");state.breakpoints=new Set([...state.breakpoints].filter(n=>n<=state.lines.length));state.started=false;state.current=0;render()});
+})();
