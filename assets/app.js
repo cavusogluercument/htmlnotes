@@ -454,10 +454,11 @@ function analyzeProject(){
  const weights={error:15,warning:7,info:2,success:0},score=Math.max(0,100-issues.reduce((n,x)=>n+(weights[x.severity]||0),0));
  const panel=$("#code-analysis-panel"),results=$("#analysis-results");panel.classList.remove("hidden");$("#analysis-score").textContent=score+"/100";$("#analysis-summary").textContent=issues.length+" bulgu · "+issues.filter(x=>x.severity==="error").length+" hata · "+issues.filter(x=>x.severity==="warning").length+" uyarı · "+issues.filter(x=>x.severity==="info").length+" öneri";
  const labels={error:"Hata",warning:"Uyarı",info:"Öneri",success:"Başarılı"};
- results.innerHTML=issues.map(x=>'<article class="analysis-issue severity-'+x.severity+'"><div class="analysis-issue-top"><span class="analysis-severity">'+labels[x.severity]+'</span><span class="analysis-category">'+x.category+(x.line?" · Satır "+x.line:"")+'</span></div><strong>'+escapeBuilder(x.title)+'</strong><p>'+escapeBuilder(x.detail)+'</p></article>').join("");
+ results.innerHTML=issues.map(x=>{const language=x.category==="CSS"?"css":x.category==="JavaScript"?"js":"html";return '<article class="analysis-issue severity-'+x.severity+'"><div class="analysis-issue-top"><span class="analysis-severity">'+labels[x.severity]+'</span><span class="analysis-category">'+x.category+(x.line?" · Satır "+x.line:"")+'</span></div><strong>'+escapeBuilder(x.title)+'</strong><p>'+escapeBuilder(x.detail)+'</p>'+(x.line?'<button class="analysis-jump" data-analysis-language="'+language+'" data-analysis-line="'+x.line+'">Satıra git ↗</button>':"")+'</article>'}).join("");
  panel.scrollIntoView({behavior:"smooth",block:"nearest"});showToast("Kod analizi tamamlandı: "+score+"/100");return {score,issues};
 }
 document.addEventListener("click",e=>{if(e.target.id==="studio-analyze")analyzeProject()});
+document.addEventListener("click",e=>{const jump=e.target.closest("[data-analysis-language]");if(!jump)return;const lang=jump.dataset.analysisLanguage,line=Math.max(1,Number(jump.dataset.analysisLine)||1),editor=editorForLanguage(lang);setActiveEditor(lang);editor.focus();const lines=editor.value.split("\n");const position=lines.slice(0,line-1).reduce((n,x)=>n+x.length+1,0);editor.setSelectionRange(position,position);editor.scrollTop=Math.max(0,(line-2)*parseFloat(getComputedStyle(editor).lineHeight||"20"));syncHighlightScroll(editor);$("#active-filename").textContent=activeFilePath;$("#active-language").textContent=lang.toUpperCase()});
 
 
 
