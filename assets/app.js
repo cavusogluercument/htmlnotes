@@ -27,6 +27,7 @@ $("#code-editor").value=starter;function runCode(){$("#preview").srcdoc=$("#code
 /* HTML Notes gamification layer */
 const gameKey="htmlnotes-game-v1";
 const gameState=JSON.parse(localStorage.getItem(gameKey)||'{"xp":0,"completed":[],"challenges":[],"badges":[]}');
+gameState.completed.forEach(id=>done.add(id));
 const missions={
 1:{title:"İlk HTML belgen",task:"Bir HTML belgesi oluştur. html, head, title ve body etiketlerini kullan; body içine bir h1 ve bir p ekle.",starter:'<!DOCTYPE html>\n<html lang="tr">\n<head>\n  <title>İlk sayfam</title>\n</head>\n<body>\n  <h1>Merhaba HTML</h1>\n  <p>İlk web sayfam.</p>\n</body>\n</html>',checks:[["<html","html kök etiketi"],["<head","head etiketi"],["<title","title etiketi"],["<body","body etiketi"],["<h1","h1 başlığı"],["<p","p paragrafı"]]},
 2:{title:"Başlık hiyerarşisi",task:"Bir h1 ana başlığı, bir h2 alt başlığı ve iki p paragrafı oluştur.",starter:'<h1>Benim Web Sitem</h1>\n<h2>Hakkımda</h2>\n<p>İlk paragrafım.</p>\n<p>İkinci paragrafım.</p>',checks:[["<h1","h1 ana başlığı"],["<h2","h2 alt başlığı"],["<p","paragraf etiketi"],["</p>","kapanış etiketi"]]},
