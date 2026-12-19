@@ -14,6 +14,7 @@ HTML öğrenmek isteyenler için Türkçe, interaktif ve uygulama odaklı öğre
 - **Project Dashboard:** Projeleri kartlarla listeleme, arama, açma, çoğaltma ve ZIP indirme; proje ve kod karakteri özetleri.
 - **Code Quality Analyzer:** HTML/SEO/semantik/erişilebilirlik kontrolleri, CSS parantez denetimi ve JavaScript sözdizimi kontrolü; önem seviyeli bulgular ve açıklamalı kalite puanı.
 - **Testing Center:** HTML ayrıştırma, title/h1, benzersiz ID, görsel alt metni, form etiketleri, viewport, SEO description, CSS parantezleri, responsive media query ve JavaScript sözdizimi için 12 otomatik kontrol.
+- **Browser Preview Tests:** İzole iframe önizlemesinde DOM hazır olma, title/h1, görsel alt metni, bağlantı hedefleri, buton/form erişilebilir adları, yatay taşma ve responsive media query için 9 kontrol; masaüstü/tablet/mobil genişlik önizlemesi.
 - **Bilgi kontrolü:** Çoktan seçmeli sorular ve anında geri bildirim.
 - **Oyunlaştırma:** XP, seviye ilerlemesi, ders tamamlama ödülleri ve başarı rozetleri.
 - **Kodlama görevleri:** Her modül için başlangıç kodu, gereksinim kontrolü ve sandbox önizlemesi.
