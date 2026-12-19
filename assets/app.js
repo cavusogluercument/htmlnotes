@@ -257,3 +257,35 @@ function analyzeProject(){
 }
 document.addEventListener("click",e=>{if(e.target.id==="studio-analyze")analyzeProject()});
 
+
+
+/* HTML Notes Testing Center */
+function runProjectTests(){
+ const files=getStudioValues(),html=files.html||"",css=files.css||"",code=files.js||"",tests=[];
+ const test=(category,name,condition,detail)=>tests.push({category,name,status:condition?"pass":"fail",detail});
+ const htmlDoc=(()=>{try{return new DOMParser().parseFromString(html,"text/html")}catch(e){return null}})();
+ test("HTML","HTML belgesi ayrıştırılabilir",!!htmlDoc&&!htmlDoc.querySelector("parsererror"),"HTML metni tarayıcı DOMParser ile incelendi.");
+ test("HTML","Belgede bir title etiketi var",!!htmlDoc?.querySelector("title")?.textContent.trim(),"Sayfa başlığı bulunmalı ve boş olmamalı.");
+ test("HTML","Belgede bir ana başlık var",!!htmlDoc?.querySelector("h1"),"Sayfanın ana içeriğini tanımlayan h1 beklenir.");
+ test("HTML","ID değerleri benzersiz",[...(html.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi))].map(x=>x[1]).every((id,i,arr)=>arr.indexOf(id)===i),"Aynı id birden fazla öğede kullanılmamalı.");
+ const images=htmlDoc?[...htmlDoc.querySelectorAll("img")]:[];
+ test("Erişilebilirlik","Tüm görsellerde alt niteliği var",images.every(img=>img.hasAttribute("alt")),"Dekoratif görseller için alt=\"\" kullanılabilir.");
+ const inputs=htmlDoc?[...htmlDoc.querySelectorAll("input,select,textarea")]:[];
+ test("Erişilebilirlik","Form alanları etiketlenmiş",inputs.every(el=>el.hasAttribute("aria-label")||el.hasAttribute("aria-labelledby")||(el.id&&htmlDoc.querySelector('label[for="'+el.id+'"]'))),"Her form alanına label veya erişilebilir ad ekle.");
+ test("Responsive","Viewport meta etiketi var",!!htmlDoc?.querySelector('meta[name="viewport"]'),"Mobil cihazlarda doğru ölçeklendirme için viewport meta etiketi ekle.");
+ test("SEO","Meta description mevcut",!!htmlDoc?.querySelector('meta[name="description"]')?.content.trim(),"Arama motorları için kısa açıklama ekle.");
+ let depth=0,balanced=true;for(const ch of css){if(ch==="{")depth++;else if(ch==="}")depth--;if(depth<0){balanced=false;break}}balanced=balanced&&depth===0;
+ test("CSS","CSS süslü parantezleri dengeli",balanced,"Her açılan { için karşılık gelen } bulunmalı.");
+ test("Responsive","CSS içinde mobil media query var",/@media\s*\([^)]*(max-width|min-width)/i.test(css),"Mobil/tablet kırılımları için media query ekle.");
+ test("JavaScript","JavaScript sözdizimi geçerli",(()=>{try{new Function(code);return true}catch(e){return false}})(),"JavaScript parse edilebilmeli. Detay için Kod analizi raporunu çalıştır.");
+ test("JavaScript","JavaScript boş değil",!!code.trim(),"Etkileşimli işlevler için script.js dosyasına kod ekle.");
+ const passed=tests.filter(t=>t.status==="pass").length,failed=tests.length-passed;
+ const panel=$("#testing-center-panel");panel.classList.remove("hidden");
+ $("#testing-total").textContent=passed+"/"+tests.length;
+ $("#testing-summary").textContent=failed===0?"Tüm otomatik kontroller başarılı.":"Bazı kontroller başarısız; önerileri incele.";
+ $("#testing-pass-count").textContent=passed+" başarılı";$("#testing-fail-count").textContent=failed+" başarısız";$("#testing-skip-count").textContent="0 atlandı";
+ $("#testing-results").innerHTML=tests.map(t=>'<article class="testing-result '+t.status+'"><div class="testing-result-heading"><span class="testing-status">'+(t.status==="pass"?"PASS":"FAIL")+'</span><span class="testing-category">'+t.category+'</span></div><strong>'+escapeBuilder(t.name)+'</strong><p>'+escapeBuilder(t.detail)+'</p></article>').join("");
+ panel.scrollIntoView({behavior:"smooth",block:"nearest"});showToast("Testler tamamlandı: "+passed+"/"+tests.length+" başarılı.");return {tests,passed,failed};
+}
+document.addEventListener("click",e=>{if(e.target.id==="studio-test")runProjectTests()});
+
