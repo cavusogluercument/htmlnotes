@@ -105,3 +105,9 @@ body.light-mode .completion-option{color:#26334b}body.light-mode .completion-opt
 .code-outline-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .code-outline-empty{margin:5px 0;color:var(--muted,#91a0b8);font-size:11px}
 body.light-mode .code-outline-panel{background:#f5f7fc}
+
+.monaco-main-editor{height:clamp(360px,58vh,760px);min-height:360px;width:100%;overflow:hidden;background:#111a2b}
+.editor-panel.monaco-active .syntax-editor{display:none!important}
+.editor-panel.monaco-active .monaco-main-editor{display:block!important}
+#monaco-main-toggle[aria-pressed="true"]{border-color:var(--accent,#9b8cff);color:var(--accent,#9b8cff)}
+@media(max-width:760px){.monaco-main-editor{height:55vh;min-height:340px}}
