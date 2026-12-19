@@ -1,0 +1,66 @@
+{
+  "capturedAt": "2026-12-19T23:42:07.200Z",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "captures": [
+    {
+      "file": "01-learning-path.png",
+      "title": "Öğrenme yolu"
+    },
+    {
+      "file": "02-project-dashboard.png",
+      "title": "Projelerim"
+    },
+    {
+      "file": "03-code-laboratory.png",
+      "title": "Kod laboratuvarı"
+    },
+    {
+      "file": "04-browser-test-report.png",
+      "title": "Tarayıcı test raporu"
+    },
+    {
+      "file": "05-code-quality-analysis.png",
+      "title": "Kod kalite analizi"
+    },
+    {
+      "file": "06-testing-center.png",
+      "title": "Testing Center"
+    },
+    {
+      "file": "07-monaco-code-editor.png",
+      "title": "Monaco gelişmiş kod editörü"
+    },
+    {
+      "file": "08-monaco-problems.png",
+      "title": "Problems paneli"
+    },
+    {
+      "file": "09-knowledge-check.png",
+      "title": "Bilgi kontrolü"
+    },
+    {
+      "file": "10-html-arcade-match.png",
+      "title": "HTML Arcade — eşleştirme"
+    },
+    {
+      "file": "11-html-arcade-bug.png",
+      "title": "HTML Arcade — hata avcısı"
+    },
+    {
+      "file": "11-html-arcade-boss.png",
+      "title": "HTML Arcade — boss sınavı"
+    },
+    {
+      "file": "12-html-encyclopedia.png",
+      "title": "HTML Ansiklopedisi"
+    },
+    {
+      "file": "13-website-builder.png",
+      "title": "Website Builder"
+    }
+  ],
+  "failures": []
+}
