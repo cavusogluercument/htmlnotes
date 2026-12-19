@@ -157,7 +157,7 @@ window.addEventListener("message",e=>{if(e.source!==$("#preview")?.contentWindow
 const originalRunCode=runCode;
 runCode=function(){runStudio()};
 const projectStoreKey="htmlnotes-project-workspace-v1";
-function makeProject(name,files){return {id:"p"+Date.now()+Math.random().toString(36).slice(2,7),name,files:{html:files.html,css:files.css,js:files.js},updatedAt:new Date().toISOString()}}
+function makeProject(name,files){return {id:"p"+Date.now()+Math.random().toString(36).slice(2,7),name,files:{html:files.html,css:files.css,js:files.js},extraFiles:{},folders:[],updatedAt:new Date().toISOString()}}
 const legacyStudio=JSON.parse(localStorage.getItem(studioKey)||"null");
 let studioProjects=JSON.parse(localStorage.getItem(projectStoreKey)||"null");
 if(!Array.isArray(studioProjects)||!studioProjects.length)studioProjects=[makeProject("İlk Web Projem",legacyStudio||{html:starter,css:studioDefaults.css,js:studioDefaults.js})];
@@ -172,10 +172,50 @@ function duplicateProject(){syncCurrentProject();const p=currentProject();if(!p)
 function deleteProject(){if(studioProjects.length===1){showToast("Son projeyi silemezsin. Önce yeni proje oluştur.");return}const p=currentProject();studioProjects=studioProjects.filter(x=>x.id!==p.id);activeProjectId=studioProjects[0].id;activeFilePath="index.html";openFilePaths=["index.html","styles.css","script.js"];setStudioValues(currentProject().files);renderProjectSelector();renderFileExplorer();renderFileTabs();persistProjects();runStudio();showToast("Proje silindi.")}
 function crc32(bytes){let crc=-1;for(let i=0;i<bytes.length;i++){crc^=bytes[i];for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}return(crc^-1)>>>0}
 function zipStore(files){const encoder=new TextEncoder(),local=[],central=[];let offset=0;for(const file of files){const name=encoder.encode(file.name),data=encoder.encode(file.content),crc=crc32(data),localHeader=new Uint8Array(30+name.length),lv=new DataView(localHeader.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);lv.setUint16(8,0,true);lv.setUint16(12,0x0021,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);localHeader.set(name,30);local.push(localHeader,data);const ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0,true);cv.setUint16(10,0,true);cv.setUint16(14,0x0021,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint32(42,offset,true);ch.set(name,46);central.push(ch);offset+=localHeader.length+data.length}const centralSize=central.reduce((n,x)=>n+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);return new Blob([...local,...central,end],{type:"application/zip"})}
+
+async function importProjectZip(file){
+ if(!file||!/\.zip$/i.test(file.name)){showToast("Lütfen bir .zip dosyası seç.");return}
+ if(file.size>25*1024*1024){showToast("ZIP dosyası en fazla 25 MB olabilir.");return}
+ const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer);
+ const read32=(offset)=>view.getUint32(offset,true),read16=(offset)=>view.getUint16(offset,true);
+ let eocd=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(read32(i)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error("ZIP dizini bulunamadı veya dosya bozuk.");
+ const entries=read16(eocd+10),centralOffset=read32(eocd+16);
+ if(entries>2000)throw new Error("ZIP içinde 2000'den fazla dosya var.");
+ const decoder=new TextDecoder("utf-8",{fatal:false}),imported={},folders=new Set();
+ let cursor=centralOffset,total=0;
+ for(let n=0;n<entries;n++){
+  if(read32(cursor)!==0x02014b50)throw new Error("ZIP dosya dizini okunamadı.");
+  const method=read16(cursor+10),compressedSize=read32(cursor+20),size=read32(cursor+24),nameLength=read16(cursor+28),extraLength=read16(cursor+30),commentLength=read16(cursor+32),localOffset=read32(cursor+42);
+  const path=decoder.decode(bytes.slice(cursor+46,cursor+46+nameLength));cursor+=46+nameLength+extraLength+commentLength;
+  if(path.endsWith("/")){folders.add(path.replace(/\/$/,""));continue}
+  if(path.startsWith("/")||path.includes("\\")||path.split("/").some(part=>!part||part==="."||part===".."))continue;
+  if(!/\.(html|css|js)$/i.test(path))continue;
+  if(size>5*1024*1024||(total+=size)>20*1024*1024)throw new Error("Aktarılacak metin dosyaları 20 MB sınırını aşıyor.");
+  if(read32(localOffset)!==0x04034b50)throw new Error("ZIP yerel dosya başlığı okunamadı.");
+  const localName=read16(localOffset+26),localExtra=read16(localOffset+28),dataStart=localOffset+30+localName+localExtra;
+  const compressed=bytes.slice(dataStart,dataStart+compressedSize);let data;
+  if(method===0)data=compressed;
+  else if(method===8){if(typeof DecompressionStream==="undefined")throw new Error("Bu tarayıcı DEFLATE ZIP açmayı desteklemiyor.");const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));data=new Uint8Array(await new Response(stream).arrayBuffer())}
+  else throw new Error("Desteklenmeyen ZIP sıkıştırma yöntemi: "+method);
+  if(data.length!==size)throw new Error("ZIP dosya boyutu doğrulanamadı: "+path);
+  const content=decoder.decode(data);if(path==="index.html"||path==="styles.css"||path==="script.js")continue;imported[path]=content;
+  const parts=path.split("/");for(let k=1;k<parts.length;k++)folders.add(parts.slice(0,k).join("/"));
+ }
+ const htmlPath=Object.keys(imported).find(path=>/^index\.html$/i.test(path));
+ const cssPath=Object.keys(imported).find(path=>/^styles\.css$/i.test(path));
+ const jsPath=Object.keys(imported).find(path=>/^script\.js$/i.test(path));
+ const projectFiles={html:htmlPath?imported[htmlPath]:"<!doctype html>\n<html lang=\"tr\">\n<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Imported Project</title></head>\n<body><h1>Imported Project</h1></body>\n</html>",css:cssPath?imported[cssPath]:"",js:jsPath?imported[jsPath]:""};
+ if(htmlPath)delete imported[htmlPath];if(cssPath)delete imported[cssPath];if(jsPath)delete imported[jsPath];
+ const name=file.name.replace(/\.zip$/i,"").slice(0,60)||"Imported Project";
+ const project=makeProject(name,projectFiles);project.extraFiles=imported;project.folders=[...folders];studioProjects.push(project);activeProjectId=project.id;activeFilePath="index.html";openFilePaths=["index.html","styles.css","script.js"];setStudioValues(project.files);renderProjectSelector();renderFileExplorer();renderFileTabs();runStudio();persistProjects();showToast("ZIP içe aktarıldı: "+(Object.keys(imported).length+3)+" dosya.");
+}
+
 function exportProjectZip(project){syncCurrentProject();const p=project||currentProject();const zipFiles=[{name:"index.html",content:p.files.html},{name:"styles.css",content:p.files.css},{name:"script.js",content:p.files.js},...Object.entries(p.extraFiles||{}).map(([name,content])=>({name,content})),{name:"README.txt",content:"HTML Notes project: "+p.name+"\nFiles: index.html, styles.css, script.js"+Object.keys(p.extraFiles||{}).join(", ")+"\nOpen index.html in your browser."}];const blob=zipStore(zipFiles);const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=p.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".zip";a.click();URL.revokeObjectURL(url);showToast("Proje ZIP paketi hazır.")}
 document.addEventListener("input",e=>{if(["code-editor","css-editor","js-editor"].includes(e.target.id)){writeActiveFile();persistProjects()}});
 document.addEventListener("change",e=>{if(e.target.id==="studio-project-select")switchProject(e.target.value)});
-document.addEventListener("click",e=>{const rf=e.target.closest("[data-rename-file]");if(rf){e.stopPropagation();renameWorkspaceFile(rf.dataset.renameFile);return}const df=e.target.closest("[data-delete-folder]");if(df){e.stopPropagation();deleteWorkspaceFolder(df.dataset.deleteFolder);return}const rfo=e.target.closest("[data-rename-folder]");if(rfo){e.stopPropagation();renameWorkspaceFolder(rfo.dataset.renameFolder);return}const del=e.target.closest("[data-delete-file]");if(del){e.stopPropagation();deleteWorkspaceFile(del.dataset.deleteFile);return}const close=e.target.closest("[data-close-file]");if(close){e.stopPropagation();closeWorkspaceTab(close.dataset.closeFile);return}const open=e.target.closest("[data-open-file]");if(open){openProjectFile(open.dataset.openFile);return}if(e.target.id==="workspace-search")workspaceFindReplace();if(e.target.id==="file-new")createWorkspaceFile();if(e.target.id==="folder-new")createWorkspaceFolder();if(e.target.id==="file-export")exportProjectZip();if(e.target.id==="project-new")createProject();if(e.target.id==="project-duplicate")duplicateProject();if(e.target.id==="project-delete")deleteProject();if(e.target.id==="project-export-zip")exportProjectZip()});
+document.addEventListener("change",async e=>{if(e.target.id==="project-zip-input"&&e.target.files?.[0]){try{await importProjectZip(e.target.files[0])}catch(error){showToast("ZIP içe aktarma başarısız: "+error.message)}finally{e.target.value=""}}});
+document.addEventListener("click",e=>{const rf=e.target.closest("[data-rename-file]");if(rf){e.stopPropagation();renameWorkspaceFile(rf.dataset.renameFile);return}const df=e.target.closest("[data-delete-folder]");if(df){e.stopPropagation();deleteWorkspaceFolder(df.dataset.deleteFolder);return}const rfo=e.target.closest("[data-rename-folder]");if(rfo){e.stopPropagation();renameWorkspaceFolder(rfo.dataset.renameFolder);return}const del=e.target.closest("[data-delete-file]");if(del){e.stopPropagation();deleteWorkspaceFile(del.dataset.deleteFile);return}const close=e.target.closest("[data-close-file]");if(close){e.stopPropagation();closeWorkspaceTab(close.dataset.closeFile);return}const open=e.target.closest("[data-open-file]");if(open){openProjectFile(open.dataset.openFile);return}if(e.target.id==="workspace-search")workspaceFindReplace();if(e.target.id==="file-new")createWorkspaceFile();if(e.target.id==="folder-new")createWorkspaceFolder();if(e.target.id==="file-import-trigger")$("#project-zip-input").click();if(e.target.id==="file-export")exportProjectZip();if(e.target.id==="project-new")createProject();if(e.target.id==="project-duplicate")duplicateProject();if(e.target.id==="project-delete")deleteProject();if(e.target.id==="project-export-zip")exportProjectZip()});
 
 const coreFilePaths={html:"index.html",css:"styles.css",js:"script.js"};
 let activeFilePath="index.html",openFilePaths=["index.html","styles.css","script.js"];
