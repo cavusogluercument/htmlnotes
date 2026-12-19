@@ -22,6 +22,7 @@
         <button class="nav-item" data-view="playground"><span>⌘</span> Kod laboratuvarı</button>
         <button class="nav-item" data-view="quiz"><span>✳</span> Bilgi kontrolü</button>
         <button class="nav-item" data-view="arcade"><span>⚡</span> HTML Arcade</button>
+        <button class="nav-item" data-view="reference"><span>⌕</span> HTML Ansiklopedisi</button>
       </nav>
       <div class="side-label course-label">KONU BAŞLIKLARI</div>
       <div id="topic-nav" class="topic-nav"></div>
@@ -50,6 +51,11 @@
         <div class="page-title"><div class="eyebrow">OYNA · ÖĞREN · USTALAŞ</div><h1>HTML Arcade</h1><p>Etiketleri eşleştir, hataları yakala ve bölüm sonu sınavını geç.</p></div>
         <div class="arcade-tabs"><button class="filter-chip selected" data-game="match">Etiket eşleştirme</button><button class="filter-chip" data-game="bug">Hata avcısı</button><button class="filter-chip" data-game="boss">Boss sınavı</button></div>
         <div id="arcade-stage" class="arcade-stage"></div>
+      </section>
+      <section class="page-content hidden" id="view-reference">
+        <div class="page-title"><div class="eyebrow">HIZLI BAŞVURU</div><h1>HTML Ansiklopedisi</h1><p>Etiketleri ara, ne işe yaradıklarını öğren ve örnek kodu laboratuvara aktar.</p></div>
+        <div class="reference-toolbar"><input id="reference-search" type="search" placeholder="Etiket veya açıklama ara..." aria-label="HTML etiketi ara"><select id="reference-category" aria-label="Kategori filtrele"><option value="all">Tüm kategoriler</option><option value="Belge">Belge yapısı</option><option value="Metin">Metin</option><option value="Medya">Bağlantı ve medya</option><option value="Liste">Listeler</option><option value="Form">Formlar</option><option value="Semantik">Semantik</option><option value="Tablo">Tablolar</option></select></div>
+        <div class="reference-count" id="reference-count"></div><div id="reference-grid" class="reference-grid"></div>
       </section>
       <footer class="footer"><span>© 2026 HTML Notes</span><span>Merak et. Üret. Geliştir.</span><a href="https://github.com/cavusogluercument/htmlnotes" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
     </main>
