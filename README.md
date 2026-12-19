@@ -159,3 +159,8 @@ The integrated Code Studio now has a Problems panel backed by Monaco language-se
 ## Module screenshots
 
 Real Chromium screenshots are generated and committed to the screenshots folder by the **Capture module screenshots** GitHub Actions workflow. Open the [screenshot gallery](screenshots/index.html) after the workflow finishes. The workflow captures the learning path, project dashboard, code laboratory, browser test report, code quality analysis, Testing Center, Monaco editor and Problems panel, quiz, HTML Arcade modes, encyclopedia, and Website Builder. Run it manually from **Actions → Capture module screenshots → Run workflow** when needed.
+
+
+## JavaScript line debugger
+
+The Code Laboratory includes an educational JavaScript line viewer. It lets learners step through source lines, add/remove breakpoint markers, and reset the walkthrough. This is a visual learning aid; it does not execute code one statement at a time or inspect runtime variables. The screenshot workflow includes dedicated debugger views.
