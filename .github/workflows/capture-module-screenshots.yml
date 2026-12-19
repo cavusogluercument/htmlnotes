@@ -35,5 +35,6 @@ jobs:
             echo "No screenshot changes to commit."
           else
             git commit -m "docs: add automated module screenshots"
+            git pull --rebase origin main
             git push
           fi
