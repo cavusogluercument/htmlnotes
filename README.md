@@ -14,6 +14,7 @@ HTML öğrenmek isteyenler için Türkçe, interaktif ve uygulama odaklı öğre
 - **Oyunlaştırma:** XP, seviye ilerlemesi, ders tamamlama ödülleri ve başarı rozetleri.
 - **Kodlama görevleri:** Her modül için başlangıç kodu, gereksinim kontrolü ve sandbox önizlemesi.
 - **HTML Arcade:** Sürükle-bırak etiket eşleştirme, hata avcısı ve boss sınavı mini oyunları.
+- **HTML Ansiklopedisi:** Aranabilir 26 etiket/element referansı, kategori filtreleri ve örnek kodu tek tıkla laboratuvara aktarma.
 - **Responsive arayüz:** Masaüstü, tablet ve mobil ekranlarla uyumlu.
 - **Sıfır bağımlılık:** Vanilla HTML, CSS ve JavaScript.
 
