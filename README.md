@@ -169,3 +169,8 @@ The Code Laboratory includes an educational JavaScript line viewer. It lets lear
 ## Runtime Console
 
 The Code Laboratory Runtime Console captures real `console.log`, `info`, `warn`, `error`, and `debug` events from the isolated preview iframe, plus uncaught JavaScript errors and unhandled Promise rejections. Messages are sent to the parent UI with `postMessage`; the preview remains sandboxed with scripts enabled and no same-origin permission. This provides real runtime output and error visibility, but is not a full step-through debugger or runtime variable inspector.
+
+
+## JavaScript Variable Inspector
+
+The Code Laboratory includes a live variable inspector backed by Babel Standalone instrumentation in the isolated preview. It reports simple identifier declarations (`let`, `const`, `var`) and direct assignments, including the current value, JavaScript type, and update count. The first iteration intentionally does not claim complete debugger coverage: loop initializer declarations, destructuring patterns, module imports, and increment/decrement operators are not tracked. Babel is loaded from unpkg at runtime; if unavailable, the project code still runs normally and the inspector reports that tracking is unavailable.
