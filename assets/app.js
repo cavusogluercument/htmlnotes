@@ -539,7 +539,7 @@ function locateJavaScriptSyntaxError(source,error){
  const message=String(error?.message||"");let index=-1;
  const unexpected=message.match(/Unexpected token ['"]([^'"]+)['"]/i);
  const duplicate=message.match(/Identifier ['"]([A-Za-z_$][\w$]*)['"] has already been declared/i);
- if(unexpected){const token=unexpected[1];index=token==="end of input"?source.length:source.indexOf(token)}
+ if(unexpected){const token=unexpected[1];index=token==="end of input"?source.length:source.lastIndexOf(token)}
  else if(duplicate){const name=duplicate[1],pattern=new RegExp("\\b(?:let|const|class)\\s+"+name+"\\b","g"),hits=[...source.matchAll(pattern)];if(hits.length>1)index=hits[1].index+hits[1][0].lastIndexOf(name)}
  else if(/Unexpected end of input|unterminated/i.test(message))index=source.length;
  else if(/Invalid or unexpected token/i.test(message))index=Math.max(0,source.length-1);
