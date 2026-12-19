@@ -134,3 +134,8 @@ The CSS editor highlights common color literals (hex, rgb/rgba, hsl/hsla and com
 ### JavaScript diagnostic locations
 
 The code analyzer now attempts to identify the line and column for common JavaScript syntax errors. Its **Satıra git** action places the caret at the estimated source position. Some JavaScript engine error messages do not expose exact parser offsets, so locations are best-effort rather than guaranteed for every syntax error.
+
+
+### Code structure navigator
+
+The editor includes a lightweight outline panel for HTML headings and landmark elements, CSS selectors and media queries, and JavaScript functions, arrow-function declarations and classes. Selecting an item switches to its file, moves the caret to the matching line, and scrolls the editor. This is a source-preserving navigation aid, not true code folding; the textarea editor keeps the original source and line positions intact.
