@@ -125,7 +125,7 @@ document.addEventListener("keydown",e=>{if(["code-editor","css-editor","js-edito
 document.addEventListener("keyup",e=>{if(["code-editor","css-editor","js-editor"].includes(e.target.id))updateEditorCursorStatus(e.target)});
 document.addEventListener("click",e=>{if(["code-editor","css-editor","js-editor"].includes(e.target.id))updateEditorCursorStatus(e.target)});
 
-function safeColorSwatch(value){return /^#[0-9a-f]{3,8}$/i.test(value)||/^(?:rgba?|hsla?)\(\s*[\d.%+\-,/\s]+\)$/i.test(value)||/^(?:transparent|currentcolor|black|white|red|green|blue|yellow|orange|purple|pink|gray|grey|silver|navy|teal|olive|maroon|lime|aqua|fuchsia)$/i.test(value)}
+function safeColorSwatch(value){return /^#[0-9a-f]{3,8}$/i.test(value)||/^(?:rgba?|hsla?)\(\s*[\d.%+\-,/\s]+\)$/i.test(value)||/^(?:transparent|currentcolor|black|white|red|green|blue|yellow|orange|tomato|coral|crimson|gold|indigo|violet|cyan|khaki|plum|salmon|orchid|chocolate|beige|ivory|azure|aliceblue|whitesmoke|rebeccapurple|purple|pink|gray|grey|silver|navy|teal|olive|maroon|lime|aqua|fuchsia)$/i.test(value)}
 function escapeSyntax(value){return value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function highlightTokens(source,language){
  const pattern=language==="html"
