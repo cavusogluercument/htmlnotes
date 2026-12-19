@@ -125,6 +125,7 @@ document.addEventListener("keydown",e=>{if(["code-editor","css-editor","js-edito
 document.addEventListener("keyup",e=>{if(["code-editor","css-editor","js-editor"].includes(e.target.id))updateEditorCursorStatus(e.target)});
 document.addEventListener("click",e=>{if(["code-editor","css-editor","js-editor"].includes(e.target.id))updateEditorCursorStatus(e.target)});
 
+function safeColorSwatch(value){return /^#[0-9a-f]{3,8}$/i.test(value)||/^(?:rgba?|hsla?)\(\s*[\d.%+\-,/\s]+\)$/i.test(value)||/^(?:transparent|currentcolor|black|white|red|green|blue|yellow|orange|purple|pink|gray|grey|silver|navy|teal|olive|maroon|lime|aqua|fuchsia)$/i.test(value)}
 function escapeSyntax(value){return value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function highlightTokens(source,language){
  const pattern=language==="html"
@@ -139,7 +140,7 @@ function highlightTokens(source,language){
   if(language==="html"){if(groups[0])cls="syntax-tag";else if(groups[1])cls="syntax-string";else cls="syntax-url"}
   else if(language==="css"){if(groups[0])cls="syntax-comment";else if(groups[1])cls="syntax-string";else if(groups[2])cls="syntax-color";else if(groups[3])cls="syntax-selector";else if(groups[4])cls="syntax-property";else if(groups[5])cls="syntax-property";else if(groups[6])cls="syntax-number";else cls="syntax-important"}
   else{if(groups[0])cls="syntax-comment";else if(groups[1])cls="syntax-string";else if(groups[2])cls="syntax-keyword";else if(groups[3])cls="syntax-number";else cls="syntax-function"}
-  output+='<span class="'+cls+'"'+(cls==="syntax-color"?' style="--color-swatch:'+escapeSyntax(token)+'"><span class="syntax-color-swatch" aria-hidden="true"></span>':">")+escapeSyntax(token)+'</span>';last=pattern.lastIndex;
+  output+='<span class="'+cls+'"'+(cls==="syntax-color"&&safeColorSwatch(token)?' style="--color-swatch:'+escapeSyntax(token)+'"><span class="syntax-color-swatch" aria-hidden="true"></span>':">")+escapeSyntax(token)+'</span>';last=pattern.lastIndex;
  }
  output+=escapeSyntax(source.slice(last));return output+"\n";
 }
