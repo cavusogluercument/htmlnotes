@@ -144,3 +144,8 @@ The editor includes a lightweight outline panel for HTML headings and landmark e
 ## Monaco Editor Lab (experimental)
 
 Open `monaco-lab.html` for a separate Monaco-powered workspace with native code folding, syntax-aware editing, minimap, formatting, HTML/CSS/JavaScript tabs, browser preview, and local draft persistence. The original Code Studio remains unchanged. Monaco is loaded from the jsDelivr CDN, so an internet connection is required. This experimental workspace is not yet connected to the original multi-file project storage.
+
+
+### Integrated Monaco editor (main Code Studio)
+
+The Code Studio now offers a **Monaco editörünü aç** control inside the existing multi-file workspace. It mounts Monaco over the existing HTML/CSS/JavaScript textareas and synchronizes edits back into the original project buffers, so the existing project explorer, autosave, analysis, tests, preview and ZIP export continue to use the same source of truth. Switching files/languages refreshes the Monaco model. If the CDN is unavailable, the original textarea editor remains available. Monaco is loaded lazily when first enabled.
