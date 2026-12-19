@@ -18,6 +18,7 @@ HTML öğrenmek isteyenler için Türkçe, interaktif ve uygulama odaklı öğre
 - **Snippet Library:** HTML/CSS/JavaScript için 12 hazır kod parçacığı; aktif editör kontrolü ve imleç konumuna ekleme.
 - **Code Formatter:** HTML ve CSS için temel otomatik biçimlendirme; `Ctrl + Shift + F` kısayolu. JavaScript otomatik biçimlendirmesi henüz desteklenmez.
 - **Syntax Highlighting:** Harici kütüphane gerektirmeyen HTML/CSS/JavaScript sözdizimi renklendirme katmanı; yazarken güncellenir, imleç/selection ve kaydırma editörle senkron kalır.
+- **Autocomplete:** HTML etiketleri, CSS özellikleri ve JavaScript anahtar kelime/DOM yöntemleri için bağlama göre kod önerileri; ok tuşlarıyla gezinme, Enter/Tab ile tamamlama ve Escape ile kapatma.
 - **Bilgi kontrolü:** Çoktan seçmeli sorular ve anında geri bildirim.
 - **Oyunlaştırma:** XP, seviye ilerlemesi, ders tamamlama ödülleri ve başarı rozetleri.
 - **Kodlama görevleri:** Her modül için başlangıç kodu, gereksinim kontrolü ve sandbox önizlemesi.
