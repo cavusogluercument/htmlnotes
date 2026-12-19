@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-19T23:44:53.501Z",
+  "capturedAt": "2026-12-19T23:59:48.691Z",
   "viewport": {
     "width": 1600,
     "height": 1000
@@ -18,6 +18,18 @@
       "title": "Kod laboratuvarı"
     },
     {
+      "file": "06-runtime-console-empty.png",
+      "title": "Runtime Console"
+    },
+    {
+      "file": "07-runtime-console-output.png",
+      "title": "Runtime Console — gerçek çıktı"
+    },
+    {
+      "file": "08-javascript-variable-inspector.png",
+      "title": "JavaScript Variable Inspector — canlı değerler"
+    },
+    {
       "file": "04-javascript-line-debugger.png",
       "title": "JavaScript satır izleyici"
     },
@@ -26,47 +38,47 @@
       "title": "JavaScript adım adım izleme"
     },
     {
-      "file": "06-browser-test-report.png",
+      "file": "09-browser-test-report.png",
       "title": "Tarayıcı test raporu"
     },
     {
-      "file": "07-code-quality-analysis.png",
+      "file": "10-code-quality-analysis.png",
       "title": "Kod kalite analizi"
     },
     {
-      "file": "08-testing-center.png",
+      "file": "11-testing-center.png",
       "title": "Testing Center"
     },
     {
-      "file": "09-monaco-code-editor.png",
+      "file": "12-monaco-code-editor.png",
       "title": "Monaco gelişmiş kod editörü"
     },
     {
-      "file": "10-monaco-problems.png",
+      "file": "13-monaco-problems.png",
       "title": "Problems paneli"
     },
     {
-      "file": "11-knowledge-check.png",
+      "file": "14-knowledge-check.png",
       "title": "Bilgi kontrolü"
     },
     {
-      "file": "12-html-arcade-match.png",
+      "file": "16-html-arcade-match.png",
       "title": "HTML Arcade — eşleştirme"
     },
     {
-      "file": "13-html-arcade-bug.png",
+      "file": "15-html-arcade-bug.png",
       "title": "HTML Arcade — hata avcısı"
     },
     {
-      "file": "13-html-arcade-boss.png",
+      "file": "15-html-arcade-boss.png",
       "title": "HTML Arcade — boss sınavı"
     },
     {
-      "file": "14-html-encyclopedia.png",
+      "file": "17-html-encyclopedia.png",
       "title": "HTML Ansiklopedisi"
     },
     {
-      "file": "15-website-builder.png",
+      "file": "18-website-builder.png",
       "title": "Website Builder"
     }
   ],
