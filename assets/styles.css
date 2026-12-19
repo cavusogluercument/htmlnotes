@@ -63,3 +63,5 @@ body.light-mode .completion-option{color:#26334b}body.light-mode .completion-opt
 .studio-tabs{display:flex;gap:3px;overflow:auto;min-width:0}.studio-tab{white-space:nowrap}.studio-tab .tab-close{margin-left:6px}
 @media(max-width:1100px){.studio-layout{grid-template-columns:165px minmax(0,1fr)}.studio-layout .preview-panel{grid-column:2}.file-explorer{grid-row:1 / span 2}}
 @media(max-width:700px){.studio-layout{grid-template-columns:1fr}.file-explorer{min-height:180px;max-height:240px}.studio-layout .preview-panel{grid-column:auto}.file-tree{max-height:130px}}
+
+.folder-actions,.file-actions{display:inline-flex;align-items:center;gap:7px;margin-left:auto;color:var(--muted);font-size:12px}.folder-actions [data-rename-folder],.folder-actions [data-delete-folder],.file-actions [data-rename-file],.file-actions [data-delete-file]{cursor:pointer;padding:0 2px}.folder-actions [data-rename-folder]:hover,.file-actions [data-rename-file]:hover{color:var(--accent)}#workspace-search{border:1px solid var(--line);border-radius:5px;background:var(--panel2);color:var(--text);padding:3px 7px;cursor:pointer}
