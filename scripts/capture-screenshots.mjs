@@ -17,10 +17,10 @@ try{
  await openView("learn");await snap("01-learning-path","Öğrenme yolu");
  await openView("dashboard");await snap("02-project-dashboard","Projelerim");
  await openView("playground");await snap("03-code-laboratory","Kod laboratuvarı");
- const run=page.locator("#run-code");if(await run.count())await run.click();
- const browserTest=page.locator("#browser-test");if(await browserTest.count()){await browserTest.click();await page.waitForTimeout(800);await snap("04-browser-test-report","Tarayıcı test raporu")}
- const analyze=page.locator("#studio-analyze");if(await analyze.count()){await analyze.click();await page.waitForTimeout(450);await snap("05-code-quality-analysis","Kod kalite analizi")}
- const test=page.locator("#studio-test");if(await test.count()){await test.click();await page.waitForTimeout(600);await snap("06-testing-center","Testing Center")}
+ const run=page.locator("#run-code").first();if(await run.count())await run.click();
+ const browserTest=page.locator("#browser-test").first();if(await browserTest.count()){await browserTest.click();await page.waitForTimeout(800);await snap("04-browser-test-report","Tarayıcı test raporu")}
+ const analyze=page.locator("#studio-analyze").first();if(await analyze.count()){await analyze.click();await page.waitForTimeout(450);await snap("05-code-quality-analysis","Kod kalite analizi")}
+ const test=page.locator("#studio-test").first();if(await test.count()){await test.click();await page.waitForTimeout(600);await snap("06-testing-center","Testing Center")}
  const toggle=page.locator("#monaco-main-toggle");if(await toggle.count()){await toggle.click();try{await page.waitForSelector("#monaco-main-editor .monaco-editor",{timeout:45000});await page.waitForTimeout(1400);await snap("07-monaco-code-editor","Monaco gelişmiş kod editörü");const problems=page.locator("#problems-toggle");if(await problems.count()){await problems.click();await snap("08-monaco-problems","Problems paneli")}}catch(error){failures.push("Monaco loading: "+error.message);await snap("07-monaco-load-status","Monaco yükleme durumu")}const pressed=await toggle.getAttribute("aria-pressed");if(pressed==="true")await toggle.click()}
  await openView("quiz");await snap("09-knowledge-check","Bilgi kontrolü");
  await openView("arcade");await snap("10-html-arcade-match","HTML Arcade — eşleştirme");
