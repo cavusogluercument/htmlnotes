@@ -73,3 +73,5 @@ body.light-mode .completion-option{color:#26334b}body.light-mode .completion-opt
 .syntax-editor .syntax-highlight,.syntax-editor textarea{padding-left:12px}
 #file-tree-search{width:calc(100% - 16px);margin:8px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--panel2);color:var(--text);font:inherit;font-size:12px}
 #file-tree [hidden]{display:none!important}
+
+.analysis-jump{margin-top:8px;border:1px solid var(--line);border-radius:5px;padding:5px 8px;background:var(--panel2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}.analysis-jump:hover{border-color:var(--accent);color:var(--accent)}
