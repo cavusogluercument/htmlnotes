@@ -164,3 +164,8 @@ Real Chromium screenshots are generated and committed to the screenshots folder 
 ## JavaScript line debugger
 
 The Code Laboratory includes an educational JavaScript line viewer. It lets learners step through source lines, add/remove breakpoint markers, and reset the walkthrough. This is a visual learning aid; it does not execute code one statement at a time or inspect runtime variables. The screenshot workflow includes dedicated debugger views.
+
+
+## Runtime Console
+
+The Code Laboratory Runtime Console captures real `console.log`, `info`, `warn`, `error`, and `debug` events from the isolated preview iframe, plus uncaught JavaScript errors and unhandled Promise rejections. Messages are sent to the parent UI with `postMessage`; the preview remains sandboxed with scripts enabled and no same-origin permission. This provides real runtime output and error visibility, but is not a full step-through debugger or runtime variable inspector.
