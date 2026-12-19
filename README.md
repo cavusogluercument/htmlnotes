@@ -91,3 +91,10 @@ Henüz lisans belirtilmemiştir. Açık kaynak dağıtımı planlanıyorsa uygun
 ### ZIP project import
 
 Use the **ZIP ↑** action in the project explorer to import a ZIP archive. The importer reads HTML, CSS and JavaScript files (including nested paths), supports stored and DEFLATE ZIP entries, validates paths, limits archive size and creates a separate workspace project. Other file types are skipped; imported assets such as images are not yet wired into the preview.
+
+
+### Editor productivity
+
+- Line-number gutters are synchronized with the HTML, CSS and JavaScript editors while scrolling.
+- File explorer search filters project files and folders by path.
+- Existing HTML/CSS/JavaScript analysis and formatting actions remain available from the studio toolbar.
