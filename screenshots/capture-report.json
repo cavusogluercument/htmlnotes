@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-19T23:42:07.200Z",
+  "capturedAt": "2026-12-19T23:44:53.501Z",
   "viewport": {
     "width": 1600,
     "height": 1000
@@ -18,47 +18,55 @@
       "title": "Kod laboratuvarı"
     },
     {
-      "file": "04-browser-test-report.png",
+      "file": "04-javascript-line-debugger.png",
+      "title": "JavaScript satır izleyici"
+    },
+    {
+      "file": "05-javascript-debugger-stepping.png",
+      "title": "JavaScript adım adım izleme"
+    },
+    {
+      "file": "06-browser-test-report.png",
       "title": "Tarayıcı test raporu"
     },
     {
-      "file": "05-code-quality-analysis.png",
+      "file": "07-code-quality-analysis.png",
       "title": "Kod kalite analizi"
     },
     {
-      "file": "06-testing-center.png",
+      "file": "08-testing-center.png",
       "title": "Testing Center"
     },
     {
-      "file": "07-monaco-code-editor.png",
+      "file": "09-monaco-code-editor.png",
       "title": "Monaco gelişmiş kod editörü"
     },
     {
-      "file": "08-monaco-problems.png",
+      "file": "10-monaco-problems.png",
       "title": "Problems paneli"
     },
     {
-      "file": "09-knowledge-check.png",
+      "file": "11-knowledge-check.png",
       "title": "Bilgi kontrolü"
     },
     {
-      "file": "10-html-arcade-match.png",
+      "file": "12-html-arcade-match.png",
       "title": "HTML Arcade — eşleştirme"
     },
     {
-      "file": "11-html-arcade-bug.png",
+      "file": "13-html-arcade-bug.png",
       "title": "HTML Arcade — hata avcısı"
     },
     {
-      "file": "11-html-arcade-boss.png",
+      "file": "13-html-arcade-boss.png",
       "title": "HTML Arcade — boss sınavı"
     },
     {
-      "file": "12-html-encyclopedia.png",
+      "file": "14-html-encyclopedia.png",
       "title": "HTML Ansiklopedisi"
     },
     {
-      "file": "13-website-builder.png",
+      "file": "15-website-builder.png",
       "title": "Website Builder"
     }
   ],
