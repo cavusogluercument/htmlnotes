@@ -145,3 +145,15 @@ body.light-mode .debugger-panel{background:#f5f7fc}
 body.light-mode .debugger-source{background:#fff}
 body.light-mode .debugger-line{color:#26344b}
 @media(max-width:640px){.debugger-heading{flex-direction:column}.debugger-toolbar{gap:6px}#debugger-breakpoint-count{width:100%;margin-left:0}}
+
+.runtime-console-panel{border-top:1px solid var(--border,#26344b);background:var(--panel,#111b2d);padding:12px;display:grid;gap:10px}
+.runtime-console-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.runtime-console-heading>div{display:grid;gap:3px}.runtime-console-heading strong{font-size:12px}.runtime-console-heading span{font-size:10px;color:var(--muted,#91a0b8)}
+.runtime-console-output{display:grid;gap:5px;max-height:230px;overflow:auto}
+.runtime-event{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:9px;align-items:start;padding:7px 9px;border:1px solid var(--border,#26344b);border-radius:6px;background:rgba(100,120,160,.06)}
+.runtime-level{font:700 9px ui-monospace,monospace;color:#8fa8d9}.runtime-event.warn .runtime-level{color:#e8b65d}.runtime-event.error .runtime-level{color:#ff7474}
+.runtime-event code{font:11px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text,#e6edf8)}
+.runtime-event time{font:9px ui-monospace,monospace;color:var(--muted,#91a0b8)}
+.runtime-empty{margin:4px 0;color:var(--muted,#91a0b8);font-size:11px}
+body.light-mode .runtime-console-panel{background:#f5f7fc}
+@media(max-width:600px){.runtime-event{grid-template-columns:48px minmax(0,1fr)}.runtime-event time{grid-column:2}}
