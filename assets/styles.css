@@ -175,3 +175,23 @@ body.light-mode .runtime-console-panel{background:#f5f7fc}
 body.light-mode .variable-inspector-panel{background:#f5f7fc}
 body.light-mode .variable-inspector-table th{background:#e9eef8;color:#35435b}
 @media(max-width:600px){.variable-inspector-heading{align-items:flex-start;flex-direction:column}.variable-inspector-table td{max-width:170px}}
+
+/* Live execution trace: call stack, parameter scope and watch */
+.debugger-live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.debugger-live-card{min-width:0;border:1px solid var(--border,#26344b);border-radius:9px;padding:11px;background:rgba(100,120,160,.045)}
+.debugger-live-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;margin-bottom:9px}
+.debugger-live-title span{font:10px ui-monospace,monospace;color:var(--muted,#91a0b8)}
+.debugger-call-stack{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-height:170px;overflow:auto}
+.debugger-call-stack li{padding:6px 8px;border-radius:5px;background:rgba(100,120,160,.08);font:11px ui-monospace,monospace;overflow-wrap:anywhere}
+.debugger-call-stack .debugger-stack-active{border:1px solid rgba(125,105,240,.5);color:#b9adff;background:rgba(125,105,240,.1)}
+.debugger-scope-values,.debugger-watch-list{display:grid;gap:5px;max-height:170px;overflow:auto}
+.debugger-scope-row,.debugger-watch-row{display:grid;grid-template-columns:minmax(65px,.65fr) minmax(0,1fr);gap:8px;align-items:start;padding:5px 7px;border-radius:5px;background:rgba(100,120,160,.08);font-size:10px}
+.debugger-scope-row code,.debugger-watch-row code{color:#a99bff;font:10px ui-monospace,monospace;overflow-wrap:anywhere}
+.debugger-scope-row span,.debugger-watch-row span{font:10px ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text,#e6edf8)}
+.debugger-watch-controls{display:flex;gap:6px;margin-bottom:8px}
+.debugger-watch-controls input{min-width:0;width:100%;border:1px solid var(--border,#26344b);border-radius:6px;background:var(--panel,#111b2d);color:var(--text,#e6edf8);padding:7px 8px;font:11px ui-monospace,monospace}
+.debugger-watch-row{grid-template-columns:minmax(55px,.5fr) minmax(0,1fr) 22px}
+.debugger-watch-row button{border:0;background:transparent;color:var(--muted,#91a0b8);cursor:pointer}
+.debugger-live-card .debugger-empty{font-size:10px;color:var(--muted,#91a0b8);margin:5px 0}
+@media(max-width:900px){.debugger-live-grid{grid-template-columns:1fr 1fr}.debugger-watch-card{grid-column:1/-1}}
+@media(max-width:560px){.debugger-live-grid{grid-template-columns:1fr}.debugger-watch-card{grid-column:auto}}
