@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-20T00:01:31.777Z",
+  "capturedAt": "2026-12-20T00:03:39.136Z",
   "viewport": {
     "width": 1600,
     "height": 1000
@@ -34,8 +34,8 @@
       "title": "JavaScript satır izleyici"
     },
     {
-      "file": "05-javascript-debugger-stepping.png",
-      "title": "JavaScript adım adım izleme"
+      "file": "05-javascript-live-call-stack.png",
+      "title": "Canlı Call Stack ve Local Scope"
     },
     {
       "file": "09-browser-test-report.png",
