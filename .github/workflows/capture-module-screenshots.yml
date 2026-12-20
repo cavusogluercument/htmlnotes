@@ -30,11 +30,20 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add screenshots/
-          if git diff --cached --quiet; then
-            echo "No screenshot changes to commit."
-          else
-            git commit -m "docs: add automated module screenshots"
-            git pull --rebase origin main
-            git push
-          fi
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --soft origin/main
+            git reset
+            git add -A screenshots/
+            if git diff --cached --quiet; then
+              echo "No screenshot changes to commit."
+              exit 0
+            fi
+            git commit -m "docs: refresh automated module screenshots"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another screenshot run; retrying ($attempt/3)."
+          done
+          echo "Could not publish screenshots after three attempts."
+          exit 1
