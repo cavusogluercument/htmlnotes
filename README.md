@@ -174,3 +174,8 @@ The Code Laboratory Runtime Console captures real `console.log`, `info`, `warn`,
 ## JavaScript Variable Inspector
 
 The Code Laboratory includes a live variable inspector backed by Babel Standalone instrumentation in the isolated preview. It reports simple identifier declarations (`let`, `const`, `var`) and direct assignments, including the current value, JavaScript type, and update count. The first iteration intentionally does not claim complete debugger coverage: loop initializer declarations, destructuring patterns, module imports, and increment/decrement operators are not tracked. Babel is loaded from unpkg at runtime; if unavailable, the project code still runs normally and the inspector reports that tracking is unavailable.
+
+
+## Live JavaScript Execution Trace
+
+The Code Laboratory instruments the user JavaScript preview with Babel Standalone to report executed source lines, function entry/exit events, a live call stack, function parameters, and local variables observed at declaration or direct assignment. The Watch panel currently watches a single identifier name and resolves it against the current function scope or the Variable Inspector values. This is an execution trace, not a pausing debugger: it does not suspend the JavaScript engine, provide true step-over/step-into control, or implement runtime breakpoints. Function scope reporting includes parameters and local identifiers observed by the declaration/assignment tracker; destructuring and some advanced syntax are not fully represented. If Babel cannot load, user code runs without instrumentation and trace panels remain unavailable.
