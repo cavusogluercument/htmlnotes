@@ -682,9 +682,9 @@ document.addEventListener("click",e=>{if(e.target.id==="studio-test")runProjectT
 
 
 
-/* Educational JavaScript line debugger: visual stepping and breakpoint markers. */
+/* Live JavaScript execution trace viewer. */
 (()=>{
- const state={lines:[],current:0,breakpoints:new Set(),started:false};
+ const state={lines:[],current:0,started:false};
  const panel=document.getElementById("debugger-panel");
  const source=document.getElementById("debugger-source");
  const position=document.getElementById("debugger-position");
@@ -706,10 +706,11 @@ document.addEventListener("click",e=>{if(e.target.id==="studio-test")runProjectT
   const active=source.querySelector(".current");if(active)active.scrollIntoView({block:"nearest"});
  }
  function start(){const values=getStudioValues();state.lines=(values.js||"").split("\n");state.current=0;state.started=true;setActiveEditor("js");render();runStudio();showToast(state.lines.length?"JavaScript önizlemesi çalıştırıldı; canlı izleme başladı.":"JavaScript dosyası boş.")}
- function reset(){state.current=0;state.started=false;state.breakpoints.clear();render();lastDebugStack=[];renderDebugStack([]);renderDebugScope("—",{});position.textContent="İz kaydı temizlendi."}
+ function reset(){state.current=0;state.started=false;render();lastDebugStack=[];renderDebugStack([]);renderDebugScope("—",{});position.textContent="İz kaydı temizlendi."}
  document.getElementById("debugger-toggle")?.addEventListener("click",()=>{const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);document.getElementById("debugger-toggle").setAttribute("aria-expanded",String(opening));if(opening){setActiveEditor("js");if(!state.started)start()}});
  document.getElementById("debugger-start")?.addEventListener("click",start);
  
  document.getElementById("debugger-reset")?.addEventListener("click",reset);
- editor?.addEventListener("input",()=>{if(panel.classList.contains("hidden"))return;state.lines=(editor.value||"").split("\n");state.breakpoints=new Set([...state.breakpoints].filter(n=>n<=state.lines.length));state.started=false;state.current=0;render()});
+ editor?.addEventListener("input",()=>{if(panel.classList.contains("hidden"))return;state.lines=(editor.value||"").split("\n");state.started=false;state.current=0;render()});
+ window.addEventListener("message",event=>{if(event.source!==document.getElementById("preview")?.contentWindow||event.data?.type!=="htmlnotes-debug-line")return;state.current=Number(event.data.line)||0;state.started=true;render()});
 })();
