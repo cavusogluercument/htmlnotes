@@ -706,12 +706,11 @@ document.addEventListener("click",e=>{if(e.target.id==="studio-test")runProjectT
   position.textContent=state.started?(state.current>state.lines.length?"Tamamlandı":"Satır "+state.current+" / "+state.lines.length):"Hazır";
   const active=source.querySelector(".current");if(active)active.scrollIntoView({block:"nearest"});
  }
- function start(){const values=getStudioValues();state.lines=(values.js||"").split("\n");state.current=state.lines.length?1:0;state.started=true;setActiveEditor("js");render();showToast(state.lines.length?"Satır izleyici hazır.":"JavaScript dosyası boş.")}
- function step(){if(!state.started){start();return}if(state.current>=state.lines.length){position.textContent="Tamamlandı";return}const next=state.current+1;const stops=[...state.breakpoints].filter(n=>n>state.current&&n<=state.lines.length).sort((a,b)=>a-b);state.current=stops.length?stops[0]:next;render()}
- function reset(){state.current=0;state.started=false;render()}
+ function start(){const values=getStudioValues();state.lines=(values.js||"").split("\n");state.current=0;state.started=true;setActiveEditor("js");render();runStudio();showToast(state.lines.length?"JavaScript önizlemesi çalıştırıldı; canlı izleme başladı.":"JavaScript dosyası boş.")}
+ function reset(){state.current=0;state.started=false;state.breakpoints.clear();render();renderDebugStack([]);renderDebugScope("—",{});if(debuggerPosition)debuggerPosition.textContent="İz kaydı temizlendi."}
  document.getElementById("debugger-toggle")?.addEventListener("click",()=>{const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);document.getElementById("debugger-toggle").setAttribute("aria-expanded",String(opening));if(opening){setActiveEditor("js");if(!state.started)start()}});
  document.getElementById("debugger-start")?.addEventListener("click",start);
- document.getElementById("debugger-step")?.addEventListener("click",step);
+ 
  document.getElementById("debugger-reset")?.addEventListener("click",reset);
  editor?.addEventListener("input",()=>{if(panel.classList.contains("hidden"))return;state.lines=(editor.value||"").split("\n");state.breakpoints=new Set([...state.breakpoints].filter(n=>n<=state.lines.length));state.started=false;state.current=0;render()});
 })();
